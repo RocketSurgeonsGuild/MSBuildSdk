@@ -107,7 +107,7 @@
       TreatWarningsAsErrors: false,
       UseMicrosoftTestingPlatformRunner: true,
       Version: 1.0.0,
-      WarningsAsErrors: ;RS0017;NU1605;SYSLIB0011
+      WarningsAsErrors: NU1605;SYSLIB0011
     },
     AdditionalFiles: [
       {
