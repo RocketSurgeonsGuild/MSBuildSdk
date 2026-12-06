@@ -1,0 +1,8 @@
+# Rocket.Surgery.Sdk — Microsoft.CodeAnalysis.PublicApiAnalyzers defaults.
+# Applied when the project references Microsoft.CodeAnalysis.PublicApiAnalyzers. A consumer .editorconfig / .globalconfig wins.
+is_global = true
+global_level = -50
+
+# InternalsVisibleTo grants to test assemblies aren't compatibility consumers; ignore them when deciding whether to track internal APIs.
+# https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/PublicApiAnalyzers/PublicApiAnalyzers.Help.md#internal-api-tracking-and-internalsvisibleto
+dotnet_public_api_analyzer.internal_api_skip_ivt = *.Tests

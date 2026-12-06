@@ -2,6 +2,7 @@
   <Folder Name="/common/">
     <File Path="src\common\Analyzers.props" />
     <File Path="src\common\Analyzers.targets" />
+    <File Path="src\common\ApiTracking.targets" />
     <File Path="src\common\BannedSymbols.NewtonsoftJson.txt" />
     <File Path="src\common\BannedSymbols.txt" />
     <File Path="src\common\Common.props" />
@@ -28,6 +29,7 @@
     <File Path="src\common\editorconfig\CodeAnalysis.editorconfig" />
     <File Path="src\common\editorconfig\CodingStyle.editorconfig" />
     <File Path="src\common\editorconfig\JetBrains.editorconfig" />
+    <File Path="src\common\editorconfig\PublicApi.globalconfig" />
     <File Path="src\common\editorconfig\Rocket.Surgery.Sdk.Web.editorconfig" />
     <File Path="src\common\editorconfig\Roslynator.editorconfig" />
     <File Path="src\common\editorconfig\Samples.editorconfig" />
@@ -35,6 +37,8 @@
     <File Path="src\common\editorconfig\Tests.editorconfig" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Rocket.Surgery.ApiTracking/Rocket.Surgery.ApiTracking.csproj" />
+    <Project Path="src/Rocket.Surgery.ApiTracking.Tool/Rocket.Surgery.ApiTracking.Tool.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo/Rocket.Surgery.AssemblyInfo.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo.Tasks/Rocket.Surgery.AssemblyInfo.Tasks.csproj" />
     <Project Path="src/Rocket.Surgery.Sdk.BlazorWebAssembly/Rocket.Surgery.Sdk.BlazorWebAssembly.csproj" />
@@ -52,6 +56,7 @@
     <Project Path="src/Rocket.Surgery.AssemblyInfo.supports/Rocket.Surgery.AssemblyInfo.roslyn5.9.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Rocket.Surgery.ApiTracking.Tests/Rocket.Surgery.ApiTracking.Tests.csproj" />
     <Project Path="tests/Rocket.Surgery.AssemblyInfo.Tests/Rocket.Surgery.AssemblyInfo.Tests.csproj" />
     <Project Path="tests/Rocket.Surgery.Sdk.Tests/Rocket.Surgery.Sdk.Tests.csproj" />
   </Folder>

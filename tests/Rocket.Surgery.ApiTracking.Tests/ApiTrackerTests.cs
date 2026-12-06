@@ -1,0 +1,208 @@
+namespace Rocket.Surgery.ApiTracking.Tests;
+
+/// <summary>
+///     Runs the tracker against a scratch solution outside the repository (so none of its build files apply): an analyzer project that
+///     tracks its public API and its rule releases, and a multi-targeted library that treats warnings as errors.
+/// </summary>
+public class ApiTrackerTests
+{
+    private const string ReleasesHeader =
+        "; Shipped analyzer releases\n; https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.Analyzers/ReleaseTrackingAnalyzers.Help.md\n";
+
+    [Test]
+    [Timeout(600_000)]
+    public async Task Fills_and_ships_api_and_release_files_from_the_analyzers(CancellationToken cancellationToken)
+    {
+        using var solution = new ScratchSolution();
+        solution.Write(
+            "an/an.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>netstandard2.0</TargetFramework>
+                <Nullable>enable</Nullable>
+                <LangVersion>latest</LangVersion>
+                <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+                <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.3.0" PrivateAssets="all" />
+                <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" PrivateAssets="all" />
+                <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+        solution.Write(
+            "an/Analyzer.cs",
+            """
+            using System.Collections.Immutable;
+            using Microsoft.CodeAnalysis;
+            using Microsoft.CodeAnalysis.Diagnostics;
+
+            namespace Demo;
+
+            [DiagnosticAnalyzer(LanguageNames.CSharp)]
+            public sealed class DemoAnalyzer : DiagnosticAnalyzer
+            {
+                private static readonly DiagnosticDescriptor Shipped = new("DEMO001", "T", "M", "Usage", DiagnosticSeverity.Warning, true);
+                private static readonly DiagnosticDescriptor Added = new("DEMO002", "T", "M", "Design", DiagnosticSeverity.Error, true);
+                public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Shipped, Added);
+                public override void Initialize(AnalysisContext context)
+                {
+                    context.EnableConcurrentExecution();
+                    context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+                }
+            }
+            """
+        );
+        solution.Write("an/PublicAPI.Shipped.txt", "#nullable enable\n");
+        solution.Write("an/PublicAPI.Unshipped.txt", "#nullable enable\n");
+        // 1.0.0 shipped DEMO001 and DEMO009; the untagged 1.1.0 section is stale (DEMO003 no longer exists) and removed DEMO009 by hand.
+        solution.Write(
+            "an/AnalyzerReleases.Shipped.md",
+            ReleasesHeader
+          + """
+
+            ## Release 1.0.0
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO001 | Usage | Warning | DemoAnalyzer
+            DEMO009 | Usage | Warning | DemoAnalyzer
+
+            ## Release 1.1.0
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO003 | Usage | Warning | DemoAnalyzer
+
+            ### Removed Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO009 | Usage | Warning | DemoAnalyzer
+
+            """
+        );
+        solution.Write("an/AnalyzerReleases.Unshipped.md", "; Unshipped analyzer release\n");
+        solution.Write(
+            "lib/lib.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
+                <Nullable>enable</Nullable>
+                <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+                <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+        solution.Write(
+            "lib/Widget.cs",
+            """
+            namespace Lib;
+
+            public class Widget
+            {
+                public string? Name { get; set; }
+                public void Kept() { }
+                internal void Hidden() { }
+            }
+            """
+        );
+        solution.Write("lib/PublicAPI.Shipped.txt", "#nullable enable\nLib.Widget\nLib.Widget.Removed() -> void\n");
+        solution.Write("lib/PublicAPI.Unshipped.txt", "#nullable enable\nLib.Widget.Kept() -> void\n");
+        // InternalAPI.* are missing: they are created.
+        solution.CreateSolution();
+
+        var result = await ApiTracker.RunAsync(new(solution.Solution) { Version = "1.1.0", IsVersionTagged = false }, cancellationToken);
+
+        await Assert.That(solution.Read("lib/PublicAPI.Shipped.txt")).IsEqualTo(
+            "#nullable enable\nLib.Widget\nLib.Widget.Kept() -> void\nLib.Widget.Name.get -> string?\nLib.Widget.Name.set -> void\nLib.Widget.Widget() -> void\n"
+        );
+        await Assert.That(solution.Read("lib/PublicAPI.Unshipped.txt")).IsEqualTo("#nullable enable\n");
+        await Assert.That(solution.Read("lib/InternalAPI.Shipped.txt")).IsEqualTo("#nullable enable\nLib.Widget.Hidden() -> void\n");
+        await Assert.That(solution.Read("lib/InternalAPI.Unshipped.txt")).IsEqualTo("#nullable enable\n");
+        await Assert.That(solution.Read("an/AnalyzerReleases.Shipped.md")).IsEqualTo(
+            ReleasesHeader
+          + """
+
+            ## Release 1.0.0
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO001 | Usage | Warning | DemoAnalyzer
+            DEMO009 | Usage | Warning | DemoAnalyzer
+
+            ## Release 1.1.0
+
+            ### New Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO002 | Design | Error | DemoAnalyzer
+
+            ### Removed Rules
+
+            Rule ID | Category | Severity | Notes
+            --------|----------|----------|-------
+            DEMO009 | Usage | Warning | DemoAnalyzer
+
+            """
+        );
+        await Assert.That(solution.Read("an/AnalyzerReleases.Unshipped.md")).IsEqualTo("; Unshipped analyzer release\n");
+        await Assert.That(result.ReleaseVersion).IsEqualTo("1.1.0");
+
+        // Up to date now: a verifying run finds nothing to change.
+        var verify = await ApiTracker.RunAsync(new(solution.Solution) { Version = "1.1.0", IsVersionTagged = false, VerifyNoChanges = true }, cancellationToken);
+        await Assert.That(verify.ChangedFiles).IsEmpty();
+    }
+
+    private sealed class ScratchSolution : IDisposable
+    {
+        private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("api-tracker-tests-");
+
+        public FileInfo Solution => new(Path.Combine(_directory.FullName, "scratch.slnx"));
+
+        public void Write(string path, string content)
+        {
+            var fullPath = Path.Combine(_directory.FullName, path);
+            Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+            File.WriteAllText(fullPath, content.ReplaceLineEndings("\n"));
+        }
+
+        public string Read(string path) => File.ReadAllText(Path.Combine(_directory.FullName, path));
+
+        public void CreateSolution() =>
+            Write(
+                "scratch.slnx",
+                """
+                <Solution>
+                  <Project Path="an/an.csproj" />
+                  <Project Path="lib/lib.csproj" />
+                </Solution>
+                """
+            );
+
+        public void Dispose()
+        {
+            try
+            {
+                _directory.Delete(true);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+}

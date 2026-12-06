@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <OutputType>Exe</OutputType>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RollForward>Major</RollForward>
+        <IsPackable>true</IsPackable>
+        <PackAsTool>true</PackAsTool>
+        <ToolCommandName>api-tracking</ToolCommandName>
+        <Description>Creates, fills and ships the PublicAPI/InternalAPI.*.txt and AnalyzerReleases.*.md files of a solution's projects, for hk / lint: unshipped entries move into the shipped files, analyzer rules under a release for the current GitVersion version until it is tagged.</Description>
+        <PackageTags>$(PackageTags);dotnet-tool;public-api;publicapianalyzers;api-tracking;release-tracking;analyzer-releases;roslyn;gitversion;hk</PackageTags>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="System.CommandLine" />
+        <ProjectReference Include="../Rocket.Surgery.ApiTracking/Rocket.Surgery.ApiTracking.csproj" />
+    </ItemGroup>
+</Project>

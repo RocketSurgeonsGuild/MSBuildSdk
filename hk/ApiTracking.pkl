@@ -1,0 +1,63 @@
+/// An hk step that keeps the API tracking files of a .NET solution up to date with `api-tracking` (Rocket.Surgery.ApiTracking.Tool):
+/// the PublicAPI/InternalAPI.*.txt files of Microsoft.CodeAnalysis.PublicApiAnalyzers and the AnalyzerReleases.*.md files of
+/// Microsoft.CodeAnalysis.Analyzers release tracking are created, filled from a build of the solution, and shipped (unshipped entries
+/// move into the shipped files; analyzer rules under the current GitVersion version until it is tagged). `check` changes nothing and
+/// fails when a file is out of date; `fix` updates the files. It builds the whole solution, so the step runs alone.
+///
+/// Install the tool with mise (`"dotnet:Rocket.Surgery.ApiTracking.Tool" = "<version>"`) along with GitVersion
+/// (`"dotnet:gitversion.tool"`) when the solution has analyzer projects, then add the step to `hk.pkl`. The module doesn't import hk,
+/// so it works with any hk version: the step is the `new Step {}` you pass, filled in, so it stays your hk's `Step`. Everything is
+/// passed as arguments rather than by amending this module, which hk's own Pkl evaluator doesn't carry into functions.
+///
+/// ```
+/// import "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/<tag>/hk/ApiTracking.pkl"
+///
+/// steps {
+///   ["api-tracking"] = ApiTracking.step(new Step {})
+///   // or, to name the solution, pass dotnet build arguments or run the tool another way:
+///   ["api-tracking"] = ApiTracking.stepFor(new Step {}, "api-tracking", "My.slnx", List("-c", "Release"))
+/// }
+/// ```
+module ApiTracking
+
+/// The files the tool writes; after a fix hk stages these.
+files: List<String> = List("**/PublicAPI.*.txt", "**/InternalAPI.*.txt", "**/AnalyzerReleases.*.md")
+
+/// The files whose change can change the tracked API, so the step runs when one of them is in the commit.
+inputs: List<String> =
+  List(
+    "**/*.cs",
+    "**/*.csproj",
+    "**/*.props",
+    "**/*.targets",
+    "**/*.sln",
+    "**/*.slnx",
+    "**/global.json",
+  ) + files
+
+/// The hk step with the defaults: the installed `api-tracking`, on the only .sln / .slnx in the repository root.
+function step(base: Typed): Typed = stepFor(base, "api-tracking", null, List())
+
+/// The hk step: [base] (`new Step {}`) running [command] on [solution] (null: the only .sln / .slnx in the repository root), with
+/// [buildArguments] passed to `dotnet build`.
+function stepFor(
+  base: Typed,
+  command: String,
+  solution: String?,
+  buildArguments: List<String>,
+): Typed =
+  let (
+    arguments =
+      (
+        (if (solution == null) List() else List(solution))
+          + buildArguments.map((it) -> "--build-arg=\(it)")
+      ).join(" ")
+  )
+  let (commandLine = if (arguments.isEmpty) command else "\(command) \(arguments)")
+    (base) {
+      glob = inputs
+      exclusive = true
+      check = "\(commandLine) --verify-no-changes"
+      fix = commandLine
+      stage = files
+    }

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="TUnit" />
+        <ProjectReference Include="../../src/Rocket.Surgery.ApiTracking/Rocket.Surgery.ApiTracking.csproj" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <IsPackable>true</IsPackable>
+        <Description>Keeps the PublicAPI/InternalAPI.*.txt files of Microsoft.CodeAnalysis.PublicApiAnalyzers and the AnalyzerReleases.*.md files of Microsoft.CodeAnalysis.Analyzers release tracking created, filled from the analyzers' own diagnostics, and shipped: unshipped entries move into the shipped files, analyzer rules under a release for the current GitVersion version until it is tagged.</Description>
+        <PackageTags>$(PackageTags);public-api;publicapianalyzers;api-tracking;release-tracking;analyzer-releases;roslyn;gitversion</PackageTags>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Rocket.Surgery.ApiTracking.Tests" />
+    </ItemGroup>
+</Project>

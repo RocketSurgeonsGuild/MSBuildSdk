@@ -40,6 +40,7 @@
       PublishReferencesDocumentationFiles: true,
       PublishReferencesSymbols: true,
       PublishRepositoryUrl: true,
+      RocketSurgeryAnalyzerReleaseFiles: false,
       RocketSurgeryAnalyzers: true,
       RocketSurgeryBannedApiAnalyzers: true,
       RocketSurgeryBannedNewtonsoftJson: true,
@@ -52,6 +53,7 @@
       RocketSurgeryJetBrainsAnnotations: true,
       RocketSurgeryJetBrainsExternalAnnotations: true,
       RocketSurgeryPublicApiAnalyzers: true,
+      RocketSurgeryPublicApiFiles: true,
       RocketSurgeryRoslynatorAnalyzers: true,
       RocketSurgerySdkName: Rocket.Surgery.Sdk,
       RocketSurgerySourceLink: true,
@@ -97,6 +99,18 @@
       {
         Name: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/BannedSymbols.txt,
         Visible: false
+      },
+      {
+        Name: InternalAPI.Shipped.txt
+      },
+      {
+        Name: InternalAPI.Unshipped.txt
+      },
+      {
+        Name: PublicAPI.Shipped.txt
+      },
+      {
+        Name: PublicAPI.Unshipped.txt
       }
     ],
     PackageReference: {

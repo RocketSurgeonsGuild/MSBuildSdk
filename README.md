@@ -141,6 +141,50 @@ Editorconfig profiles are also applied automatically per project shape: `Tests.e
 `editorconfig/$(RocketSurgerySdkName).editorconfig` per SDK variant. None of these have their own
 opt-out property beyond `RocketSurgeryEditorConfig`.
 
+### API tracking files (`src/common/ApiTracking.targets`)
+
+Projects that reference the analyzer reading them — directly, through a `GlobalPackageReference`, or through the SDK's own injection —
+get its tracking files as `AdditionalFiles`, created before compile when missing (the compiler fails with CS2001 on a missing one). A
+project that already lists a file of the same name, in another folder or a per-`TargetFramework` layout, keeps its own.
+
+| Property                            | Default                                                                              | Purpose                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `RocketSurgeryPublicApiFiles`       | `true`, except test and sample projects and file-based apps                          | `PublicAPI.Shipped.txt`, `PublicAPI.Unshipped.txt`, `InternalAPI.Shipped.txt`, `InternalAPI.Unshipped.txt` (PublicApiAnalyzers) |
+| `RocketSurgeryAnalyzerReleaseFiles` | `true` for analyzer projects (`EnforceExtendedAnalyzerRules` or `IsRoslynComponent`) | `AnalyzerReleases.Shipped.md`, `AnalyzerReleases.Unshipped.md` (Microsoft.CodeAnalysis.Analyzers release tracking)              |
+
+With PublicApiAnalyzers referenced, `dotnet_public_api_analyzer.internal_api_skip_ivt = *.Tests` is applied too (a low-level global
+config, so your own settings win): an `InternalsVisibleTo` to a test assembly alone doesn't turn internal API tracking on.
+
+#### Keeping them up to date: `api-tracking` and hk
+
+`Rocket.Surgery.ApiTracking.Tool` (`api-tracking`) fills and ships the files: it builds the solution with the analyzers' reports turned
+on and writes what they report.
+
+- `PublicAPI.*.txt` / `InternalAPI.*.txt`: the shipped file lists exactly the current API (new symbols added, removed ones dropped) and
+  the unshipped file is left empty.
+- `AnalyzerReleases.*.md`: new and changed rules ship under `## Release <version>`, the GitVersion `MajorMinorPatch`, which is rebuilt on
+  every run until that version is tagged; after that new rules stay in the unshipped file. Hand-written notes and removed rules are kept.
+- `--verify-no-changes` changes nothing and exits with 1 when a file is out of date.
+
+[`hk/ApiTracking.pkl`](hk/ApiTracking.pkl) is an hk step for it that works with any hk version:
+
+```pkl
+import "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/<tag>/hk/ApiTracking.pkl"
+
+steps {
+  ["api-tracking"] = ApiTracking.step(new Step {})
+  // or: ApiTracking.stepFor(new Step {}, "api-tracking", "My.slnx", List("-c", "Release"))
+}
+```
+
+Install the tool, and GitVersion when the solution has analyzer projects, with mise:
+
+```toml
+[tools]
+"dotnet:Rocket.Surgery.ApiTracking.Tool" = "<version>"
+"dotnet:gitversion.tool" = "6.6.0"
+```
+
 ### Compiler & analysis defaults (`src/common/Common.props`)
 
 | Property                                              | Default               | Condition                                                                                                                              |
