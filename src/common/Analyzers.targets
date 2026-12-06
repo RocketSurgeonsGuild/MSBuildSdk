@@ -48,6 +48,8 @@
     <ItemGroup Condition="'$(RocketSurgeryJetBrainsAnnotations)' == 'true' and '$(Language)' == 'C#'">
         <RsgSdkImplicitPackageReference Include="JetBrains.Annotations.Sources" Version="$(RsgSdk_JetBrainsAnnotationsSources_Version)" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers" />
         <Using Include="JetBrains.Annotations" Condition="'$(ImplicitUsings)' == 'enable' or '$(ImplicitUsings)' == 'true'" />
+        <!-- Keeps the annotations out of the PublicAPI/InternalAPI tracking files (assembly-level SuppressMessage for RS0016/RS0051). -->
+        <Compile Include="$(MSBuildThisFileDirectory)JetBrainsAnnotations.ApiTracking.cs" Visible="false" />
     </ItemGroup>
 
     <!--

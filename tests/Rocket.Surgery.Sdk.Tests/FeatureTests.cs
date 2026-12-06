@@ -390,6 +390,26 @@ public class FeatureTests
     }
 
     [Test]
+    public async Task ApiTracking_LeavesOutTheInjectedJetBrainsAnnotations()
+    {
+        // No types of its own: with every undeclared public/internal symbol an error, only the injected JetBrains.Annotations
+        // (and their Microsoft.CodeAnalysis.EmbeddedAttribute) could fail the build.
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                 .ItemInclude("GlobalAnalyzerConfigFiles", "api.globalconfig"))
+               .AddFile("lib/api.globalconfig", """
+                   is_global = true
+                   dotnet_diagnostic.RS0016.severity = error
+                   dotnet_diagnostic.RS0051.severity = error
+                   """);
+
+        await project.DotnetBuild("lib");
+
+        await Assert.That(await File.ReadAllTextAsync(Path.Combine(project.Directory, "lib", "InternalAPI.Shipped.txt"))).IsEqualTo("#nullable enable" + Environment.NewLine);
+    }
+
+    [Test]
     public async Task PublicApiAnalyzer_SkipsTestAssemblyInternalsVisibleTo()
     {
         using var project = new SdkTestProject();
