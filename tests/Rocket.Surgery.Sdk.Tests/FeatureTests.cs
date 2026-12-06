@@ -243,6 +243,92 @@ public class FeatureTests
         }
     }
 
+    [Test]
+    // Expected files as one ';'-separated string: an empty array isn't allowed in an attribute without ZA0109, nor Array.Empty.
+    [Arguments("Rocket.Surgery.Sdk", "", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt")]
+    [Arguments("Rocket.Surgery.Sdk", "EnforceExtendedAnalyzerRules", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt;AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md")]
+    [Arguments("Rocket.Surgery.Sdk", "IsSampleProject", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "RocketSurgeryPublicApiFiles", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt")]
+    public async Task ApiTrackingFiles_AreRegistered_ForProjectsThatReferenceTheAnalyzers(string sdk, string trueProperty, string expected)
+    {
+        using var project = new SdkTestProject();
+        var csproj = ProjectCreator.Templates.SdkCsproj(sdk: sdk, targetFramework: "net10.0");
+        if (trueProperty != "") csproj.Property(trueProperty, "true");
+        project.AddProject("lib/lib.csproj", csproj);
+
+        using var evaluation = await project.Evaluate("lib/lib.csproj", [], ["AdditionalFiles"]);
+
+        var trackingFiles = ItemIdentities(evaluation, "AdditionalFiles").Where(z => !z.Contains("BannedSymbols", StringComparison.Ordinal)).ToArray();
+        await Assert.That(trackingFiles).IsEquivalentTo(expected.Split(';', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Test]
+    public async Task ApiTrackingFiles_AreNotRegistered_WhenTheAnalyzersAreNotReferenced()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj",
+            ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                .Property("RocketSurgeryPublicApiAnalyzers", "false")
+                .Property("RocketSurgeryCodeAnalysisAnalyzers", "false")
+                .Property("EnforceExtendedAnalyzerRules", "true"));
+
+        using var evaluation = await project.Evaluate("lib/lib.csproj", [], ["AdditionalFiles", "GlobalAnalyzerConfigFiles"]);
+
+        await Assert.That(ItemIdentities(evaluation, "AdditionalFiles").Where(z => !z.Contains("BannedSymbols", StringComparison.Ordinal))).IsEmpty();
+        await Assert.That(ItemIdentities(evaluation, "GlobalAnalyzerConfigFiles").Any(z => z.EndsWith("PublicApi.globalconfig", StringComparison.Ordinal))).IsFalse();
+    }
+
+    [Test]
+    public async Task ApiTrackingFiles_KeepTheProjectsOwnFileOfTheSameName()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj",
+            ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                .ItemInclude("AdditionalFiles", "api/PublicAPI.Shipped.txt"));
+
+        using var evaluation = await project.Evaluate("lib/lib.csproj", [], ["AdditionalFiles"]);
+
+        var trackingFiles = ItemIdentities(evaluation, "AdditionalFiles");
+        await Assert.That(trackingFiles).Contains("api/PublicAPI.Shipped.txt");
+        await Assert.That(trackingFiles).DoesNotContain("PublicAPI.Shipped.txt");
+        await Assert.That(trackingFiles).Contains("PublicAPI.Unshipped.txt");
+    }
+
+    [Test]
+    public async Task ApiTrackingFiles_AreCreated_WhenMissing()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                 .Property("EnforceExtendedAnalyzerRules", "true"))
+               .AddFile("lib/Class1.cs", """
+                   namespace Scratch;
+
+                   /// <summary>A class.</summary>
+                   internal static class Class1;
+                   """);
+
+        await project.DotnetBuild("lib");
+
+        var lib = Path.Combine(project.Directory, "lib");
+        await Assert.That(await File.ReadAllTextAsync(Path.Combine(lib, "PublicAPI.Shipped.txt"))).IsEqualTo("#nullable enable" + Environment.NewLine);
+        await Assert.That(await File.ReadAllTextAsync(Path.Combine(lib, "InternalAPI.Unshipped.txt"))).IsEqualTo("#nullable enable" + Environment.NewLine);
+        await Assert.That(await File.ReadAllTextAsync(Path.Combine(lib, "AnalyzerReleases.Unshipped.md"))).StartsWith("; Unshipped analyzer release" + Environment.NewLine);
+    }
+
+    [Test]
+    public async Task PublicApiAnalyzer_SkipsTestAssemblyInternalsVisibleTo()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj", ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0"));
+
+        using var evaluation = await project.Evaluate("lib/lib.csproj", [], ["GlobalAnalyzerConfigFiles"]);
+
+        var config = ItemIdentities(evaluation, "GlobalAnalyzerConfigFiles").Single(z => z.EndsWith("PublicApi.globalconfig", StringComparison.Ordinal));
+        await Assert.That(await File.ReadAllTextAsync(config)).Contains("dotnet_public_api_analyzer.internal_api_skip_ivt = *.Tests");
+    }
+
     private static string[] ItemIdentities(JsonDocument evaluation, string itemType) =>
         evaluation.RootElement.TryGetProperty("Items", out var items) && items.TryGetProperty(itemType, out var values)
             ? [.. values.EnumerateArray().Select(z => z.GetProperty("Identity").GetString()!)]
