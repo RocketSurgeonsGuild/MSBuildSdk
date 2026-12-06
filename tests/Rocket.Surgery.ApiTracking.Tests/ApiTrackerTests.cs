@@ -120,6 +120,24 @@ public class ApiTrackerTests
             }
             """
         );
+        // Like Rocket.Surgery.AssemblyInfo's generated constants: suppressed, so neither file lists them.
+        solution.Write(
+            "lib/AssemblyInfo.g.cs",
+            """
+            #pragma warning disable RS0016, RS0051
+            namespace Lib;
+
+            internal static partial class AssemblyInfo
+            {
+                public const string Commit = "0123456789abcdef";
+            }
+
+            public static class BuildInfo
+            {
+                public const string Branch = "main";
+            }
+            """
+        );
         solution.Write("lib/PublicAPI.Shipped.txt", "#nullable enable\nLib.Widget\nLib.Widget.Removed() -> void\n");
         solution.Write("lib/PublicAPI.Unshipped.txt", "#nullable enable\nLib.Widget.Kept() -> void\n");
         // InternalAPI.* are missing: they are created.

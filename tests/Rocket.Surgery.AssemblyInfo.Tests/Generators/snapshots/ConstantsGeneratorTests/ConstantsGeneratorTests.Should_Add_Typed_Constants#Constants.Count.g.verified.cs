@@ -9,6 +9,8 @@
 //     the code is regenerated.
 // </auto-generated>
 //------------------------------------------------------------------------------
+// Build-specific values (commit, branch, paths, versions): not part of the tracked PublicAPI/InternalAPI.
+#pragma warning disable RS0016, RS0051
 using System;
 using System.Globalization;
 
