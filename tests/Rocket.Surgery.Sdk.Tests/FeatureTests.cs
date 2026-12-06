@@ -318,6 +318,34 @@ public class FeatureTests
     }
 
     [Test]
+    public async Task ApiTrackingFiles_AreNotCreated_WhenTheProjectRemovesThem()
+    {
+        using var project = new SdkTestProject();
+        // Like a build of another project's sources that tracks that project's rules instead of its own: the removal comes after
+        // the SDK registered its files.
+        project.AddProject("lib/lib.csproj",
+                   ProjectCreator.Create()
+                                 .ImportSdk("Sdk.props", "Rocket.Surgery.Sdk")
+                                 .Property("TargetFramework", "net10.0")
+                                 .Property("EnforceExtendedAnalyzerRules", "true")
+                                 .ImportSdk("Sdk.targets", "Rocket.Surgery.Sdk")
+                                 .ItemRemove("AdditionalFiles", "AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md"))
+               .AddFile("lib/Class1.cs", """
+                   namespace Scratch;
+
+                   /// <summary>A class.</summary>
+                   internal static class Class1;
+                   """);
+
+        await project.DotnetBuild("lib");
+
+        var lib = Path.Combine(project.Directory, "lib");
+        await Assert.That(File.Exists(Path.Combine(lib, "PublicAPI.Shipped.txt"))).IsTrue();
+        await Assert.That(File.Exists(Path.Combine(lib, "AnalyzerReleases.Shipped.md"))).IsFalse();
+        await Assert.That(File.Exists(Path.Combine(lib, "AnalyzerReleases.Unshipped.md"))).IsFalse();
+    }
+
+    [Test]
     public async Task PublicApiAnalyzer_SkipsTestAssemblyInternalsVisibleTo()
     {
         using var project = new SdkTestProject();
