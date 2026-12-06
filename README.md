@@ -84,7 +84,7 @@ File-based apps are detected automatically and get a relaxed analyzer profile.
 - Source-linked, portable-PDB, symbol-package defaults (`IncludeSymbols`, `SymbolPackageFormat=snupkg`, `DebugType=portable`; `EmbedUntrackedSources` comes from the .NET SDK itself)
 - `EmbeddedResourceUseDependentUponConvention=true` for every target framework (the .NET SDK only does this for netcoreapp3.0+/netstandard2.1+), so resx manifest names stay stable on netstandard2.0 and .NET Framework
 - GitVersion integration: when `GitVersion_*` environment variables are present (e.g. `dotnet-gitversion /output buildserver`), they set `Version`, `PackageVersion`, `AssemblyVersion` (major only), `FileVersion` and `InformationalVersion`, and are stamped onto the assembly as `AssemblyMetadata`
-- `JetBrains.Annotations.Sources` injected (internal source, never exported) with a global `using JetBrains.Annotations;`
+- `JetBrains.Annotations.Sources` injected (internal source, never exported) with a global `using JetBrains.Annotations;`, and kept out of the PublicAPI/InternalAPI tracking files (assembly-level `SuppressMessage` for RS0016/RS0051 on `JetBrains.Annotations` and `Microsoft.CodeAnalysis.EmbeddedAttribute`)
 - Publish/copy defaults: `PublishRepositoryUrl`, `PublishDocumentationFile`, `PublishReferencesDocumentationFiles`, `PublishReferencesSymbols`, `CopyDebugSymbolFilesFromPackages`, `CopyDocumentationFilesFromPackages` all default `true`
 - Applied editorconfigs/BannedSymbols are embedded into `-bl` binary logs for diagnosability
 - Opt-in [runtime async](#runtime-async) for net11.0+ builds (`RocketSurgeryRuntimeAsync=true`)
