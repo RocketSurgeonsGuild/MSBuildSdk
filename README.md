@@ -166,10 +166,11 @@ on and writes what they report.
   every run until that version is tagged; after that new rules stay in the unshipped file. Hand-written notes and removed rules are kept.
 - `--verify-no-changes` changes nothing and exits with 1 when a file is out of date.
 
-[`hk/ApiTracking.pkl`](hk/ApiTracking.pkl) is an hk step for it that works with any hk version:
+[`hk/ApiTracking.pkl`](hk/ApiTracking.pkl) is an hk step for it that works with any hk version. Like hk's own modules, it ships as a
+Pkl package attached to each release (`msbuildsdk@<version>` and its zip, built from [`hk/PklProject`](hk/PklProject)):
 
 ```pkl
-import "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/<tag>/hk/ApiTracking.pkl"
+import "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v<version>/msbuildsdk@<version>#/ApiTracking.pkl"
 
 steps {
   ["api-tracking"] = ApiTracking.step(new Step {})
@@ -382,6 +383,9 @@ Versions follow `<year>.<month>.<build>` (e.g. `2026.7.1`) and a release is publ
 GitHub Actions using [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
 (OIDC, no API keys). One-time setup: on nuget.org, add a trusted publishing policy for
 `RocketSurgeonsGuild/MSBuildSdk` with workflow `release.yml`.
+
+Each published release also gets the `hk/` Pkl package (`.github/workflows/pkl-package.yml`). To add it to an existing release, run
+that workflow by hand with the release's tag.
 
 ## AssemblyInfo
 

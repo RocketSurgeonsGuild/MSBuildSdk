@@ -10,7 +10,7 @@
 /// passed as arguments rather than by amending this module, which hk's own Pkl evaluator doesn't carry into functions.
 ///
 /// ```
-/// import "https://raw.githubusercontent.com/RocketSurgeonsGuild/MSBuildSdk/<tag>/hk/ApiTracking.pkl"
+/// import "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v<version>/msbuildsdk@<version>#/ApiTracking.pkl"
 ///
 /// steps {
 ///   ["api-tracking"] = ApiTracking.step(new Step {})
