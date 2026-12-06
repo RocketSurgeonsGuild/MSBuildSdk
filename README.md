@@ -139,7 +139,10 @@ Editorconfig profiles are also applied automatically per project shape: `Tests.e
 `IsTestProject=true`, `Samples.editorconfig` when `IsSampleProject=true`,
 `SingleFileApp.editorconfig` when `RocketSurgerySingleFileApp=true`, and (if one exists)
 `editorconfig/$(RocketSurgerySdkName).editorconfig` per SDK variant. None of these have their own
-opt-out property beyond `RocketSurgeryEditorConfig`.
+opt-out property beyond `RocketSurgeryEditorConfig`. The test, sample and single-file profiles silence the public API
+analyzer (RS0016, RS0017 and friends), since those projects keep no API tracking files, and `RS0016`/`RS0017` are dropped
+from their `WarningsAsErrors` too, so a repository-wide entry can't turn them back on (unless
+`RocketSurgeryPublicApiFiles=true`).
 
 ### API tracking files (`src/common/ApiTracking.targets`)
 
@@ -217,7 +220,7 @@ Install the tool, and GitVersion when the solution has analyzer projects, with m
 | `CopyDocumentationFilesFromPackages`                  | `true`                |                                                                                                                                        |
 
 `IsSampleProject` (default `false`, never set by the SDK, you opt in) relaxes packing,
-documentation, and `RS0017` public-API tracking; see `src/common/Common.targets`.
+documentation, and public-API tracking (`RS0016`/`RS0017`); see `src/common/Common.targets`.
 
 ### Build/publish behavior (`src/common/Common.targets`)
 

@@ -6,6 +6,14 @@ global_level = -40
 # Missing XML docs are fine in tests.
 dotnet_diagnostic.CS1591.severity = none
 
+# Test projects aren't a tracked public API (no PublicAPI.*.txt files), so the public API analyzer has nothing to check.
+dotnet_diagnostic.RS0016.severity = none
+dotnet_diagnostic.RS0017.severity = none
+dotnet_diagnostic.RS0026.severity = none
+dotnet_diagnostic.RS0027.severity = none
+dotnet_diagnostic.RS0037.severity = none
+dotnet_diagnostic.RS0041.severity = none
+
 dotnet_diagnostic.CS0436.severity = none
 dotnet_diagnostic.CA1014.severity = none
 dotnet_diagnostic.CA1031.severity = none
