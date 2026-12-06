@@ -71,6 +71,9 @@ internal static class MSBuildHook
                 <MSBuildTreatWarningsAsErrors>false</MSBuildTreatWarningsAsErrors>
                 <CodeAnalysisTreatWarningsAsErrors>false</CodeAnalysisTreatWarningsAsErrors>
                 <WarningsAsErrors></WarningsAsErrors>
+                <!-- Microsoft.Common.CurrentVersion.targets copies WarningsAsErrors into MSBuildWarningsAsErrors before this file is
+                     imported, and MSBuild's logger would still turn RS0016 and friends into errors from that copy. -->
+                <MSBuildWarningsAsErrors></MSBuildWarningsAsErrors>
             </PropertyGroup>
 
             <Target Name="_RsgApiTrackingFiles" Returns="@(_RsgApiTrackingFile)">

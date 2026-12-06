@@ -49,8 +49,18 @@
     -->
     <Target Name="RocketSurgeryCreateApiTrackingFiles" BeforeTargets="CoreCompile" Condition="'@(_RsgSdkApiFile)@(_RsgSdkAnalyzerReleaseFile)' != ''">
         <ItemGroup>
-            <_RsgSdkMissingApiFile Include="@(_RsgSdkApiFile)" Condition="!Exists('%(FullPath)')" />
-            <_RsgSdkMissingAnalyzerReleaseFile Include="@(_RsgSdkAnalyzerReleaseFile)" Condition="!Exists('%(FullPath)')" />
+            <!--
+                Only the files still registered: a project (or a Directory.Build.targets) may have removed ours after this SDK added
+                them, say to track another project's files instead. Full paths throughout, so Remove matches them exactly.
+            -->
+            <_RsgSdkUnregisteredFile Include="@(_RsgSdkApiFile->'%(FullPath)');@(_RsgSdkAnalyzerReleaseFile->'%(FullPath)')" />
+            <_RsgSdkUnregisteredFile Remove="@(AdditionalFiles->'%(FullPath)')" />
+            <_RsgSdkMissingApiFile Include="@(_RsgSdkApiFile->'%(FullPath)')" />
+            <_RsgSdkMissingApiFile Remove="@(_RsgSdkUnregisteredFile)" />
+            <_RsgSdkMissingApiFile Remove="@(_RsgSdkMissingApiFile)" Condition="Exists('%(Identity)')" />
+            <_RsgSdkMissingAnalyzerReleaseFile Include="@(_RsgSdkAnalyzerReleaseFile->'%(FullPath)')" />
+            <_RsgSdkMissingAnalyzerReleaseFile Remove="@(_RsgSdkUnregisteredFile)" />
+            <_RsgSdkMissingAnalyzerReleaseFile Remove="@(_RsgSdkMissingAnalyzerReleaseFile)" Condition="Exists('%(Identity)')" />
         </ItemGroup>
         <WriteLinesToFile File="%(_RsgSdkMissingApiFile.FullPath)" Lines="#nullable enable" Condition="'@(_RsgSdkMissingApiFile)' != ''" ContinueOnError="true" />
         <WriteLinesToFile

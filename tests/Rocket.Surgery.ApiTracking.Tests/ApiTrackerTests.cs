@@ -98,6 +98,7 @@ public class ApiTrackerTests
                 <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
                 <Nullable>enable</Nullable>
                 <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+                <WarningsAsErrors>RS0016;RS0017</WarningsAsErrors>
               </PropertyGroup>
               <ItemGroup>
                 <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
