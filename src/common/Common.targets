@@ -61,7 +61,15 @@
   <PropertyGroup Condition="'$(IsSampleProject)' == 'true'">
     <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
     <GenerateDocumentationFile Condition="'$(_RocketSurgeryDefaultedGenerateDocumentationFile)' == 'true' and '$(GenerateDocumentationFile)' == 'true'">false</GenerateDocumentationFile>
-    <WarningsAsErrors>$(WarningsAsErrors.Replace('RS0017', '').Trim(';'))</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!--
+        Test and sample projects and file-based apps keep no API tracking files, and their editorconfigs silence the public API
+        analyzer. A repository-wide WarningsAsErrors entry for RS0016/RS0017 would still turn those diagnostics into errors, so
+        drop it here unless the project opts into the files (RocketSurgeryPublicApiFiles=true).
+    -->
+  <PropertyGroup Condition="('$(IsTestProject)' == 'true' or '$(IsSampleProject)' == 'true' or '$(RocketSurgerySingleFileApp)' == 'true') and '$(RocketSurgeryPublicApiFiles)' != 'true'">
+    <WarningsAsErrors>$(WarningsAsErrors.Replace('RS0016', '').Replace('RS0017', '').Replace(';;', ';').Trim(';'))</WarningsAsErrors>
   </PropertyGroup>
 
   <!-- Embed the applied analyzer configs and banned-symbol lists into binary logs for diagnosability. -->

@@ -346,6 +346,50 @@ public class FeatureTests
     }
 
     [Test]
+    [Arguments("Rocket.Surgery.Sdk", "", "RS0016;RS0017")]
+    [Arguments("Rocket.Surgery.Sdk", "IsSampleProject", "")]
+    [Arguments("Rocket.Surgery.Sdk", "RocketSurgerySingleFileApp", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "RocketSurgeryPublicApiFiles", "RS0016;RS0017")]
+    public async Task PublicApiWarningsAsErrors_AreDropped_ForProjectsWithoutApiTrackingFiles(string sdk, string trueProperty, string expected)
+    {
+        using var project = new SdkTestProject();
+        var csproj = ProjectCreator.Templates.SdkCsproj(sdk: sdk, targetFramework: "net10.0").Property("WarningsAsErrors", "RS0016;CS0168;RS0017");
+        if (trueProperty != "") csproj.Property(trueProperty, "true");
+        project.AddProject("lib/lib.csproj", csproj);
+
+        using var evaluation = await project.Evaluate("lib/lib.csproj", ["WarningsAsErrors"], []);
+
+        // The .NET SDK appends its own entries (SYSLIB0011); the project's other entries stay.
+        var warningsAsErrors = evaluation.RootElement.GetProperty("Properties").GetProperty("WarningsAsErrors").GetString()!.Split(';', StringSplitOptions.RemoveEmptyEntries);
+        await Assert.That(warningsAsErrors).Contains("CS0168");
+        await Assert.That(warningsAsErrors.Where(z => z.StartsWith("RS", StringComparison.Ordinal))).IsEquivalentTo(expected.Split(';', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Test]
+    public async Task SampleProjects_Build_WithRepositoryWidePublicApiWarningsAsErrors()
+    {
+        // A repository that tracks its libraries' API makes RS0016 an error everywhere; the sample's public types must not fail.
+        using var project = new SdkTestProject();
+        project.AddProject("sample/sample.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                 .Property("IsSampleProject", "true")
+                                 .Property("WarningsAsErrors", "RS0016;RS0017"))
+               .AddFile("sample/Widget.cs", """
+                   namespace Scratch;
+
+                   public sealed class Widget
+                   {
+                       public string? Name { get; set; }
+                   }
+                   """);
+
+        await project.DotnetBuild("sample");
+
+        await Assert.That(File.Exists(Path.Combine(project.Directory, "sample", "PublicAPI.Shipped.txt"))).IsFalse();
+    }
+
+    [Test]
     public async Task PublicApiAnalyzer_SkipsTestAssemblyInternalsVisibleTo()
     {
         using var project = new SdkTestProject();
