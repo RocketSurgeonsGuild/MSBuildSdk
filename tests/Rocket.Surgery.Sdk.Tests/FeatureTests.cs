@@ -244,12 +244,13 @@ public class FeatureTests
     }
 
     [Test]
-    [Arguments("Rocket.Surgery.Sdk", "", new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt", "InternalAPI.Shipped.txt", "InternalAPI.Unshipped.txt" })]
-    [Arguments("Rocket.Surgery.Sdk", "EnforceExtendedAnalyzerRules", new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt", "InternalAPI.Shipped.txt", "InternalAPI.Unshipped.txt", "AnalyzerReleases.Shipped.md", "AnalyzerReleases.Unshipped.md" })]
-    [Arguments("Rocket.Surgery.Sdk", "IsSampleProject", new string[0])]
-    [Arguments("Rocket.Surgery.Sdk.Test", "", new string[0])]
-    [Arguments("Rocket.Surgery.Sdk.Test", "RocketSurgeryPublicApiFiles", new[] { "PublicAPI.Shipped.txt", "PublicAPI.Unshipped.txt", "InternalAPI.Shipped.txt", "InternalAPI.Unshipped.txt" })]
-    public async Task ApiTrackingFiles_AreRegistered_ForProjectsThatReferenceTheAnalyzers(string sdk, string trueProperty, string[] expected)
+    // Expected files as one ';'-separated string: an empty array isn't allowed in an attribute without ZA0109, nor Array.Empty.
+    [Arguments("Rocket.Surgery.Sdk", "", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt")]
+    [Arguments("Rocket.Surgery.Sdk", "EnforceExtendedAnalyzerRules", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt;AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md")]
+    [Arguments("Rocket.Surgery.Sdk", "IsSampleProject", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "", "")]
+    [Arguments("Rocket.Surgery.Sdk.Test", "RocketSurgeryPublicApiFiles", "PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt;InternalAPI.Shipped.txt;InternalAPI.Unshipped.txt")]
+    public async Task ApiTrackingFiles_AreRegistered_ForProjectsThatReferenceTheAnalyzers(string sdk, string trueProperty, string expected)
     {
         using var project = new SdkTestProject();
         var csproj = ProjectCreator.Templates.SdkCsproj(sdk: sdk, targetFramework: "net10.0");
@@ -259,7 +260,7 @@ public class FeatureTests
         using var evaluation = await project.Evaluate("lib/lib.csproj", [], ["AdditionalFiles"]);
 
         var trackingFiles = ItemIdentities(evaluation, "AdditionalFiles").Where(z => !z.Contains("BannedSymbols", StringComparison.Ordinal)).ToArray();
-        await Assert.That(trackingFiles).IsEquivalentTo(expected);
+        await Assert.That(trackingFiles).IsEquivalentTo(expected.Split(';', StringSplitOptions.RemoveEmptyEntries));
     }
 
     [Test]
