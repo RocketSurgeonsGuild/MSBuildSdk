@@ -1,0 +1,24 @@
+/// The hk modules of this repository as a Pkl package, attached to each GitHub release by .github/workflows/pkl-package.yml (like
+/// hk's own package), so a repository imports a versioned, checksummed copy:
+///
+/// ```
+/// import "package://github.com/RocketSurgeonsGuild/MSBuildSdk/releases/download/v<version>/msbuildsdk@<version>#/ApiTracking.pkl"
+/// ```
+///
+/// `VERSION=<version> pkl project package hk --output-path <dir>` writes the package's metadata (`msbuildsdk@<version>`), its zip and
+/// their checksums.
+amends "pkl:Project"
+
+local repository = "github.com/RocketSurgeonsGuild/MSBuildSdk"
+
+package {
+  name = "msbuildsdk"
+  version = read?("env:VERSION")?.replaceFirst("v", "") ?? "0.0.1-SNAPSHOT"
+  // The release download folder, so the package URI is the URL of its metadata asset.
+  baseUri = "package://\(repository)/releases/download/v\(version)/\(name)"
+  packageZipUrl = "https://\(repository)/releases/download/v\(version)/\(name)@\(version).zip"
+  sourceCode = "https://\(repository)"
+  sourceCodeUrlScheme = "https://\(repository)/blob/v\(version)/hk%{path}#L%{line}-L%{endLine}"
+  license = "MIT"
+  description = "hk steps for Rocket Surgeons Guild repositories"
+}

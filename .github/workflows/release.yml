@@ -78,6 +78,16 @@ jobs:
           # and its publish job pushes the packages to nuget.org.
           gh workflow run build.yml --ref "v$VERSION"
 
+  # Publishing with GITHUB_TOKEN doesn't raise the release event pkl-package.yml listens for either, so package it here.
+  pkl_package:
+    needs: release
+    if: needs.release.outputs.skip != 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/pkl-package.yml
+    with:
+      tag: v${{ needs.release.outputs.version }}
+
   # Publishing with GITHUB_TOKEN doesn't raise the release event close-milestone.yml listens for, so close it here.
   close_milestone:
     needs: release
