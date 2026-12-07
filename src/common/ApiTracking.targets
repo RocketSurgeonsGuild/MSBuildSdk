@@ -32,6 +32,18 @@
         <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)editorconfig/PublicApi.globalconfig" />
     </ItemGroup>
 
+    <!--
+        Types marked [Microsoft.CodeAnalysis.Embedded] (the JetBrains annotations, a generator's attributes, polyfills) are private copies
+        compiled into each assembly, not part of its API: a suppressor drops RS0016/RS0051 for them, so they stay out of the tracking files.
+        Opt out with RocketSurgeryApiTrackingSkipEmbeddedTypes=false.
+    -->
+    <PropertyGroup>
+        <RocketSurgeryApiTrackingSkipEmbeddedTypes Condition="'$(RocketSurgeryApiTrackingSkipEmbeddedTypes)' == ''">true</RocketSurgeryApiTrackingSkipEmbeddedTypes>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(RocketSurgeryApiTrackingSkipEmbeddedTypes)' == 'true' and (@(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.CodeAnalysis.PublicApiAnalyzers')) == 'true' or @(GlobalPackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.CodeAnalysis.PublicApiAnalyzers')) == 'true')">
+        <Analyzer Include="$(MSBuildThisFileDirectory)analyzers/Rocket.Surgery.ApiTracking.Analyzers.dll" />
+    </ItemGroup>
+
     <ItemGroup Condition="'$(RocketSurgeryAnalyzerReleaseFiles)' == 'true' and (@(PackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.CodeAnalysis.Analyzers')) == 'true' or @(GlobalPackageReference->AnyHaveMetadataValue('Identity', 'Microsoft.CodeAnalysis.Analyzers')) == 'true')">
         <_RsgSdkAnalyzerReleaseFile Include="AnalyzerReleases.Shipped.md;AnalyzerReleases.Unshipped.md" />
     </ItemGroup>

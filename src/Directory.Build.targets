@@ -12,6 +12,9 @@
     <Using Remove="*" />
     <None Include="Sdk.props;Sdk.targets" Pack="true" PackagePath="Sdk" />
     <None Include="$(MSBuildThisFileDirectory)common/**" Pack="true" PackagePath="common" />
+    <!-- The analyzers common/ApiTracking.targets adds to consumer builds. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Rocket.Surgery.ApiTracking.Analyzers/Rocket.Surgery.ApiTracking.Analyzers.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <None Include="$(MSBuildThisFileDirectory)Rocket.Surgery.ApiTracking.Analyzers/bin/$(Configuration)/netstandard2.0/Rocket.Surgery.ApiTracking.Analyzers.dll" Pack="true" PackagePath="common/analyzers" Visible="false" />
   </ItemGroup>
 
   <!--

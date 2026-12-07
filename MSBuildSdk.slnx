@@ -38,6 +38,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Rocket.Surgery.ApiTracking/Rocket.Surgery.ApiTracking.csproj" />
+    <Project Path="src/Rocket.Surgery.ApiTracking.Analyzers/Rocket.Surgery.ApiTracking.Analyzers.csproj" />
     <Project Path="src/Rocket.Surgery.ApiTracking.Tool/Rocket.Surgery.ApiTracking.Tool.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo/Rocket.Surgery.AssemblyInfo.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo.Tasks/Rocket.Surgery.AssemblyInfo.Tasks.csproj" />
