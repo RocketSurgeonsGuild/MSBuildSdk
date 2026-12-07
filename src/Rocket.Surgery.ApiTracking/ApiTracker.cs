@@ -146,7 +146,14 @@ public static class ApiTracker
         var reportedApi = new HashSet<ApiGroup>();
         var reportedReleases = new HashSet<ReleaseGroup>();
 
-        foreach (var (id, files) in ReadManifests(work, "*.build"))
+        var manifests = ReadManifests(work, "*.build").ToList();
+        // Projects (by their id without the per-compilation suffix) that at least one compilation in this build reported for.
+        var reportedProjects = manifests
+                              .Where(z => File.Exists(Path.Combine(work.FullName, z.Id + ".sarif")))
+                              .Select(z => ProjectId(z.Id))
+                              .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var (id, files) in manifests)
         {
             var publicApi = new HashSet<ApiGroup>();
             var internalApi = new HashSet<ApiGroup>();
@@ -168,6 +175,9 @@ public static class ApiTracker
             var sarif = Path.Combine(work.FullName, id + ".sarif");
             if (!File.Exists(sarif))
             {
+                // The project was built again under other global properties that don't change the compilation: its outputs were
+                // already up to date, so MSBuild skipped CoreCompile, and the compilation that wrote them reported.
+                if (reportedProjects.Contains(ProjectId(id))) continue;
                 throw new ApiTrackingException($"{id} was built without the compiler reporting its diagnostics (no SARIF log), so its API can't be read.");
             }
 
@@ -241,6 +251,13 @@ public static class ApiTracker
                 File.WriteAllText(path, content);
             }
         }
+    }
+
+    /// <summary>A compilation's id without the suffix that makes it unique (see <see cref="MSBuildHook" />): the project and framework.</summary>
+    private static string ProjectId(string id)
+    {
+        var dash = id.LastIndexOf('-');
+        return dash > 0 && id.Length - dash - 1 == 32 && id.AsSpan(dash + 1).IndexOfAnyExcept("0123456789abcdef") < 0 ? id[..dash] : id;
     }
 
     private static IEnumerable<(string Id, IReadOnlyList<TrackingFile> Files)> ReadManifests(DirectoryInfo work, string pattern)

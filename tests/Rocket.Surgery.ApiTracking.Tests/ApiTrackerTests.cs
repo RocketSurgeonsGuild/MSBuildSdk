@@ -257,6 +257,57 @@ public class ApiTrackerTests
         await Assert.That(solution.Read("lib/PublicAPI.Unshipped.txt")).IsEqualTo("#nullable enable\n");
     }
 
+    [Test]
+    [Timeout(600_000)]
+    public async Task Accepts_a_compilation_skipped_as_up_to_date_when_another_one_reported(CancellationToken cancellationToken)
+    {
+        // app builds lib through its ProjectReference, then again under a global property that doesn't change the compilation (as a
+        // ProjectReference with ReferenceOutputAssembly="false" or AdditionalProperties can). The second build's outputs are already
+        // up to date, so CoreCompile is skipped and writes no SARIF log: the first compilation's log covers it.
+        using var solution = new ScratchSolution();
+        solution.Write(
+            "lib/lib.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <Nullable>enable</Nullable>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+                <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+        solution.Write("lib/Widget.cs", "namespace Lib;\n\npublic static class Widget\n{\n    public static void Plain() { }\n}\n");
+        solution.Write("lib/PublicAPI.Shipped.txt", "#nullable enable\n");
+        solution.Write("lib/PublicAPI.Unshipped.txt", "#nullable enable\n");
+        solution.Write(
+            "app/app.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <ProjectReference Include="../lib/lib.csproj" />
+              </ItemGroup>
+              <Target Name="BuildLibAgain" AfterTargets="ResolveProjectReferences">
+                <MSBuild Projects="../lib/lib.csproj" Properties="Unrelated=true" />
+              </Target>
+            </Project>
+            """
+        );
+        solution.Write("app/App.cs", "namespace App;\n\ninternal static class Program\n{\n    private static void Main() => Lib.Widget.Plain();\n}\n");
+        solution.CreateSolution("lib/lib.csproj", "app/app.csproj");
+
+        await ApiTracker.RunAsync(new(solution.Solution), cancellationToken);
+
+        await Assert.That(solution.Read("lib/PublicAPI.Shipped.txt")).IsEqualTo("#nullable enable\nLib.Widget\nstatic Lib.Widget.Plain() -> void\n");
+        await Assert.That(solution.Read("lib/PublicAPI.Unshipped.txt")).IsEqualTo("#nullable enable\n");
+    }
+
     private sealed class ScratchSolution : IDisposable
     {
         private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("api-tracker-tests-");
