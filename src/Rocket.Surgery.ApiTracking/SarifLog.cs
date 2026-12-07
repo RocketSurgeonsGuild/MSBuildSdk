@@ -8,10 +8,23 @@ internal sealed record SarifResult(string RuleId, IReadOnlyDictionary<string, st
 internal static class SarifLog
 {
     /// <summary>The unsuppressed results of every run in the log.</summary>
+    /// <exception cref="ApiTrackingException">The log isn't valid JSON.</exception>
     public static IReadOnlyList<SarifResult> Read(string path)
     {
         using var stream = File.OpenRead(path);
-        using var document = JsonDocument.Parse(stream);
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(stream);
+        }
+        catch (JsonException ex)
+        {
+            throw new ApiTrackingException(
+                $"The compiler's SARIF log {path} isn't valid JSON ({ex.Message}), so the API it reports can't be read; no tracking file was changed."
+            );
+        }
+
+        using var _ = document;
         var results = new List<SarifResult>();
         if (!document.RootElement.TryGetProperty("runs", out var runs)) return results;
 

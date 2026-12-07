@@ -13,6 +13,12 @@ namespace Rocket.Surgery.ApiTracking;
 ///         report each missing entry with the exact text their code fixes would write.
 ///     </para>
 ///     <para>
+///         The <c>.build</c>/<c>.sarif</c> id is unique per compilation, not per project and framework: one build can compile a project
+///         more than once under different global properties (a <c>ProjectReference</c> with <c>AdditionalProperties</c>, such as a
+///         <c>RuntimeIdentifier</c>), and those compilations can run at the same time. Sharing one SARIF log, they overwrote it, or
+///         interleaved their writes into invalid JSON.
+///     </para>
+///     <para>
 ///         The build forces <c>CoreCompile</c> for those projects (a stamp file newer than every output), turns the reporting rules on as
 ///         warnings and keeps warnings from failing it, so every project reports.
 ///     </para>
@@ -64,7 +70,7 @@ internal static class MSBuildHook
             </PropertyGroup>
 
             <PropertyGroup Condition="'$(RsgApiTrackingOutput)' != '' and '$(IsCrossTargetingBuild)' != 'true'">
-                <ErrorLog>$(RsgApiTrackingOutput)/$(_RsgApiTrackingId).sarif,version=2.1</ErrorLog>
+                <!-- ErrorLog is set right before CoreCompile, unique to each compilation (see _RsgApiTrackingBeforeCompile). -->
                 <RunAnalyzers>true</RunAnalyzers>
                 <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
                 <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
@@ -108,6 +114,15 @@ internal static class MSBuildHook
             </Target>
 
             <Target Name="_RsgApiTrackingBeforeCompile" BeforeTargets="CoreCompile" DependsOnTargets="_RsgApiTrackingFiles" Condition="'$(RsgApiTrackingOutput)' != ''">
+                <!--
+                    One project and framework can compile more than once in a build, under different global properties (a ProjectReference
+                    with AdditionalProperties, say RuntimeIdentifier=browser-wasm), and those compilations can run at the same time: each
+                    gets its own manifest and SARIF log. A target runs once per project instance, and CoreCompile reads ErrorLog when it runs.
+                -->
+                <PropertyGroup>
+                    <_RsgApiTrackingId>$(_RsgApiTrackingId)-$([System.Guid]::NewGuid().ToString('N'))</_RsgApiTrackingId>
+                    <ErrorLog>$(RsgApiTrackingOutput)/$(_RsgApiTrackingId).sarif,version=2.1</ErrorLog>
+                </PropertyGroup>
                 <WriteLinesToFile File="$(RsgApiTrackingOutput)/$(_RsgApiTrackingId).build" Lines="@(_RsgApiTrackingFile)" Overwrite="true" Condition="'@(_RsgApiTrackingFile)' != ''" />
                 <ItemGroup Condition="'@(_RsgApiTrackingFile)' != ''">
                     <CustomAdditionalCompileInputs Include="$(RsgApiTrackingOutput)/api-tracking.stamp" />

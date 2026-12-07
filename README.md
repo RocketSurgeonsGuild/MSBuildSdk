@@ -139,8 +139,10 @@ Editorconfig profiles are also applied automatically per project shape: `Tests.e
 `IsTestProject=true`, `Samples.editorconfig` when `IsSampleProject=true`,
 `SingleFileApp.editorconfig` when `RocketSurgerySingleFileApp=true`, and (if one exists)
 `editorconfig/$(RocketSurgerySdkName).editorconfig` per SDK variant. None of these have their own
-opt-out property beyond `RocketSurgeryEditorConfig`. The test, sample and single-file profiles silence the public API
-analyzer (RS0016, RS0017 and friends), since those projects keep no API tracking files, and `RS0016`/`RS0017` are dropped
+opt-out property beyond `RocketSurgeryEditorConfig`. A project can get more than one (a sample's test project gets both
+`Samples.editorconfig` and `Tests.editorconfig`); each has its own `global_level`, so they combine. The test, sample and single-file profiles silence the public API
+analyzer (RS0016, RS0017 and friends) and the request for analyzer release tracking (RS2008), since those projects keep no
+API tracking files, and `RS0016`/`RS0017` are dropped
 from their `WarningsAsErrors` too, so a repository-wide entry can't turn them back on (unless
 `RocketSurgeryPublicApiFiles=true`).
 
@@ -150,10 +152,10 @@ Projects that reference the analyzer reading them — directly, through a `Globa
 get its tracking files as `AdditionalFiles`, created before compile when missing (the compiler fails with CS2001 on a missing one). A
 project that already lists a file of the same name, in another folder or a per-`TargetFramework` layout, keeps its own.
 
-| Property                            | Default                                                                              | Purpose                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| `RocketSurgeryPublicApiFiles`       | `true`, except test and sample projects and file-based apps                          | `PublicAPI.Shipped.txt`, `PublicAPI.Unshipped.txt`, `InternalAPI.Shipped.txt`, `InternalAPI.Unshipped.txt` (PublicApiAnalyzers) |
-| `RocketSurgeryAnalyzerReleaseFiles` | `true` for analyzer projects (`EnforceExtendedAnalyzerRules` or `IsRoslynComponent`) | `AnalyzerReleases.Shipped.md`, `AnalyzerReleases.Unshipped.md` (Microsoft.CodeAnalysis.Analyzers release tracking)              |
+| Property                            | Default                                                                                                                                   | Purpose                                                                                                                         |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `RocketSurgeryPublicApiFiles`       | `true`, except test and sample projects and file-based apps                                                                               | `PublicAPI.Shipped.txt`, `PublicAPI.Unshipped.txt`, `InternalAPI.Shipped.txt`, `InternalAPI.Unshipped.txt` (PublicApiAnalyzers) |
+| `RocketSurgeryAnalyzerReleaseFiles` | `true` for analyzer projects (`EnforceExtendedAnalyzerRules` or `IsRoslynComponent`), except test and sample projects and file-based apps | `AnalyzerReleases.Shipped.md`, `AnalyzerReleases.Unshipped.md` (Microsoft.CodeAnalysis.Analyzers release tracking)              |
 
 With PublicApiAnalyzers referenced, `dotnet_public_api_analyzer.internal_api_skip_ivt = *.Tests` is applied too (a low-level global
 config, so your own settings win): an `InternalsVisibleTo` to a test assembly alone doesn't turn internal API tracking on.

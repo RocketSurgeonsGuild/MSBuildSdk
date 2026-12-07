@@ -1,7 +1,9 @@
 # Rocket.Surgery.Sdk — analyzer relaxations for file-based C# apps (dotnet run app.cs).
 # Applied automatically when FileBasedProgram=true.
+# Its own global_level: the test, sample and file-based app profiles share keys, and Roslyn unsets a key that two global configs
+# at the same level both set (MultipleGlobalAnalyzerKeys), so a project with two profiles would lose those relaxations.
 is_global = true
-global_level = -40
+global_level = -42
 
 # Scripts are top-level programs: no namespaces, no docs, no library API hygiene.
 dotnet_diagnostic.CS1591.severity = none
@@ -26,3 +28,5 @@ dotnet_diagnostic.RS0026.severity = none
 dotnet_diagnostic.RS0027.severity = none
 dotnet_diagnostic.RS0037.severity = none
 dotnet_diagnostic.RS0041.severity = none
+# Nor do they track analyzer releases (no AnalyzerReleases.*.md files): don't ask for them.
+dotnet_diagnostic.RS2008.severity = none
