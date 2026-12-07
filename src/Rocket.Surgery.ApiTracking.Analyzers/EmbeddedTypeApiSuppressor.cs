@@ -25,7 +25,7 @@ public sealed class EmbeddedTypeApiSuppressor : DiagnosticSuppressor
     internal static readonly SuppressionDescriptor InternalApi = new("RSGAPI0002", "RS0051", Justification);
 
     /// <inheritdoc />
-    public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = ImmutableArray.Create(PublicApi, InternalApi);
+    public override ImmutableArray<SuppressionDescriptor> SupportedSuppressions { get; } = [PublicApi, InternalApi];
 
     /// <inheritdoc />
     public override void ReportSuppressions(SuppressionAnalysisContext context)
