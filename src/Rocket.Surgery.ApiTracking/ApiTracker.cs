@@ -21,6 +21,8 @@ namespace Rocket.Surgery.ApiTracking;
 /// </remarks>
 public static class ApiTracker
 {
+    private static readonly System.Buffers.SearchValues<char> s_myChars = System.Buffers.SearchValues.Create("0123456789abcdef");
+
     /// <summary>Runs the tracker.</summary>
     public static async Task<ApiTrackingResult> RunAsync(ApiTrackingOptions options, CancellationToken cancellationToken = default)
     {
@@ -257,7 +259,7 @@ public static class ApiTracker
     private static string ProjectId(string id)
     {
         var dash = id.LastIndexOf('-');
-        return dash > 0 && id.Length - dash - 1 == 32 && id.AsSpan(dash + 1).IndexOfAnyExcept("0123456789abcdef") < 0 ? id[..dash] : id;
+        return dash > 0 && id.Length - dash - 1 == 32 && id.AsSpan(dash + 1).IndexOfAnyExcept(s_myChars) < 0 ? id[..dash] : id;
     }
 
     private static IEnumerable<(string Id, IReadOnlyList<TrackingFile> Files)> ReadManifests(DirectoryInfo work, string pattern)
