@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+        Analyzers the Rocket.Surgery.Sdk packages add to consumer builds for API tracking (common/ApiTracking.targets). The SDK packages
+        pack the output into common/analyzers. Built against Roslyn 5.0, the oldest compiler the SDK supports (.NET 10 SDK), so every
+        newer one loads it.
+    -->
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <RootNamespace>Rocket.Surgery.ApiTracking.Analyzers</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.Common" VersionOverride="5.0.0" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Rocket.Surgery.ApiTracking.Tests" />
+        <!-- netstandard2.0 has no System.Diagnostics.CodeAnalysis.NotNullAttribute (as in Rocket.Surgery.AssemblyInfo.Tasks). -->
+        <Using Remove="System.Diagnostics.CodeAnalysis.NotNullAttribute" />
+    </ItemGroup>
+</Project>

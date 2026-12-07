@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Build.Utilities.ProjectCreation;
+using TUnit.Core.Exceptions;
 
 namespace Rocket.Surgery.Sdk.Tests;
 
@@ -481,6 +482,40 @@ public class FeatureTests
         await project.DotnetBuild("lib");
 
         await Assert.That(await File.ReadAllTextAsync(Path.Combine(project.Directory, "lib", "InternalAPI.Shipped.txt"))).IsEqualTo("#nullable enable" + Environment.NewLine);
+    }
+
+    [Test]
+    public async Task ApiTracking_LeavesOutEmbeddedTypes()
+    {
+        // Every undeclared public/internal symbol is an error. Polyfill is [Embedded], with members and a nested type: none of it is
+        // reported. Kept isn't, so the build fails for it alone.
+        using var project = new SdkTestProject();
+        project.AddProject("lib/lib.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                 .ItemInclude("GlobalAnalyzerConfigFiles", "api.globalconfig"))
+               .AddFile("lib/api.globalconfig", """
+                   is_global = true
+                   dotnet_diagnostic.RS0016.severity = error
+                   dotnet_diagnostic.RS0051.severity = error
+                   """)
+               .AddFile("lib/Types.cs", """
+                   namespace Lib;
+
+                   [global::Microsoft.CodeAnalysis.Embedded]
+                   internal static class Polyfill
+                   {
+                       internal static int Value => 1;
+                       public static void Run() { }
+                       internal sealed class Nested { public int Count { get; set; } }
+                   }
+
+                   internal sealed class Kept { }
+                   """);
+
+        var failure = await Assert.ThrowsAsync<TUnitException>(() => project.DotnetBuild("lib"));
+
+        await Assert.That(failure!.Message).Contains("'Lib.Kept'");
+        await Assert.That(failure.Message).DoesNotContain("Polyfill");
     }
 
     [Test]

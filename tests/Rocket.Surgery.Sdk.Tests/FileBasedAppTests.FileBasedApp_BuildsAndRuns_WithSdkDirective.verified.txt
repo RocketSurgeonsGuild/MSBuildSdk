@@ -44,6 +44,7 @@
       PublishRepositoryUrl: true,
       RocketSurgeryAnalyzerReleaseFiles: false,
       RocketSurgeryAnalyzers: true,
+      RocketSurgeryApiTrackingSkipEmbeddedTypes: true,
       RocketSurgeryBannedApiAnalyzers: true,
       RocketSurgeryBannedNewtonsoftJson: true,
       RocketSurgeryCodeAnalysisAnalyzers: true,
