@@ -1,5 +1,7 @@
 # Rocket.Surgery.Sdk — analyzer relaxations for test projects.
 # Applied automatically when IsTestProject=true.
+# Its own global_level: the test, sample and file-based app profiles share keys, and Roslyn unsets a key that two global configs
+# at the same level both set (MultipleGlobalAnalyzerKeys), so a project with two profiles would lose those relaxations.
 is_global = true
 global_level = -40
 
@@ -13,6 +15,8 @@ dotnet_diagnostic.RS0026.severity = none
 dotnet_diagnostic.RS0027.severity = none
 dotnet_diagnostic.RS0037.severity = none
 dotnet_diagnostic.RS0041.severity = none
+# Nor do they track analyzer releases (no AnalyzerReleases.*.md files): don't ask for them.
+dotnet_diagnostic.RS2008.severity = none
 
 dotnet_diagnostic.CS0436.severity = none
 dotnet_diagnostic.CA1014.severity = none

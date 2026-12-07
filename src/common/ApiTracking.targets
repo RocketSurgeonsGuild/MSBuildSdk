@@ -10,7 +10,8 @@
         Microsoft.CodeAnalysis.Analyzers release tracking: AnalyzerReleases.Shipped.md and AnalyzerReleases.Unshipped.md
         https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Microsoft.CodeAnalysis.Analyzers/ReleaseTrackingAnalyzers.Help.md
         The SDK injects Microsoft.CodeAnalysis.Analyzers into every project, so this is on by default only for analyzer and generator
-        projects (EnforceExtendedAnalyzerRules or IsRoslynComponent); set RocketSurgeryAnalyzerReleaseFiles to override.
+        projects (EnforceExtendedAnalyzerRules or IsRoslynComponent), and not for test and sample projects and file-based apps even then;
+        set RocketSurgeryAnalyzerReleaseFiles to override.
 
         A project that already lists a file of the same name (another folder, or a per-TargetFramework layout) keeps its own.
         The api-tracking tool (Rocket.Surgery.ApiTracking) fills the files and moves unshipped entries into the shipped ones.
@@ -20,6 +21,7 @@
     <PropertyGroup>
         <RocketSurgeryPublicApiFiles Condition="'$(RocketSurgeryPublicApiFiles)' == '' and ('$(IsTestProject)' == 'true' or '$(IsSampleProject)' == 'true' or '$(RocketSurgerySingleFileApp)' == 'true')">false</RocketSurgeryPublicApiFiles>
         <RocketSurgeryPublicApiFiles Condition="'$(RocketSurgeryPublicApiFiles)' == ''">true</RocketSurgeryPublicApiFiles>
+        <RocketSurgeryAnalyzerReleaseFiles Condition="'$(RocketSurgeryAnalyzerReleaseFiles)' == '' and ('$(IsTestProject)' == 'true' or '$(IsSampleProject)' == 'true' or '$(RocketSurgerySingleFileApp)' == 'true')">false</RocketSurgeryAnalyzerReleaseFiles>
         <RocketSurgeryAnalyzerReleaseFiles Condition="'$(RocketSurgeryAnalyzerReleaseFiles)' == '' and ('$(EnforceExtendedAnalyzerRules)' == 'true' or '$(IsRoslynComponent)' == 'true')">true</RocketSurgeryAnalyzerReleaseFiles>
         <RocketSurgeryAnalyzerReleaseFiles Condition="'$(RocketSurgeryAnalyzerReleaseFiles)' == ''">false</RocketSurgeryAnalyzerReleaseFiles>
     </PropertyGroup>

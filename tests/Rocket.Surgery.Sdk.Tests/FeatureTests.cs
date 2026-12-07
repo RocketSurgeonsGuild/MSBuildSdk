@@ -390,6 +390,80 @@ public class FeatureTests
     }
 
     [Test]
+    public async Task SampleTestProjects_Build_WithoutPublicApiDiagnostics()
+    {
+        // A sample's tests are both a sample and a test project (a samples Directory.Build.props sets IsSampleProject for every
+        // project under it). Both profiles silence the public API analyzer, and together they must still do so in a Release CI
+        // build, where any warning fails it.
+        using var project = new SdkTestProject();
+        project.AddProject("sample/sample.tests.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                 .Property("IsSampleProject", "true")
+                                 .Property("IsTestProject", "true"))
+               .AddFile("sample/Widget.cs", """
+                   namespace Scratch;
+
+                   public sealed class Widget
+                   {
+                       public string? Name { get; set; }
+                   }
+                   """);
+
+        var output = await project.DotnetBuild("sample", "-c Release -p:ContinuousIntegrationBuild=true");
+
+        await Assert.That(output).DoesNotContain("RS0016");
+        await Assert.That(output).DoesNotContain("RS0037");
+        // Roslyn's warning for two global configs at one global_level setting the same key (which it then unsets).
+        await Assert.That(output).DoesNotContain("MultipleGlobalAnalyzerKeys");
+    }
+
+    [Test]
+    [Arguments("IsSampleProject")]
+    [Arguments("IsTestProject")]
+    [Arguments("RocketSurgerySingleFileApp")]
+    public async Task AnalyzerReleaseFiles_AreNotRegisteredOrCreated_ForSampleTestAndFileBasedAnalyzers(string trueProperty)
+    {
+        // An analyzer or generator that is a sample (or a test project, or a file-based app) ships no rules to track.
+        using var project = new SdkTestProject();
+        project.AddProject("gen/gen.csproj",
+                   ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "netstandard2.0")
+                                 .Property("IsRoslynComponent", "true")
+                                 .Property("EnforceExtendedAnalyzerRules", "true")
+                                 .Property(trueProperty, "true"))
+               .AddFile("gen/Class1.cs", """
+                   namespace Scratch;
+
+                   internal static class Class1;
+                   """);
+
+        using var evaluation = await project.Evaluate("gen/gen.csproj", ["RocketSurgeryAnalyzerReleaseFiles"], ["AdditionalFiles"]);
+        await Assert.That(evaluation.RootElement.GetProperty("Properties").GetProperty("RocketSurgeryAnalyzerReleaseFiles").GetString()).IsEqualTo("false");
+        await Assert.That(ItemIdentities(evaluation, "AdditionalFiles").Where(z => z.StartsWith("AnalyzerReleases.", StringComparison.Ordinal))).IsEmpty();
+
+        await project.DotnetBuild("gen");
+
+        var gen = Path.Combine(project.Directory, "gen");
+        await Assert.That(File.Exists(Path.Combine(gen, "AnalyzerReleases.Shipped.md"))).IsFalse();
+        await Assert.That(File.Exists(Path.Combine(gen, "AnalyzerReleases.Unshipped.md"))).IsFalse();
+    }
+
+    [Test]
+    public async Task AnalyzerReleaseFiles_CanBeTurnedOn_ForASampleAnalyzer()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject("gen/gen.csproj",
+            ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "netstandard2.0")
+                          .Property("IsRoslynComponent", "true")
+                          .Property("IsSampleProject", "true")
+                          .Property("RocketSurgeryAnalyzerReleaseFiles", "true"));
+
+        using var evaluation = await project.Evaluate("gen/gen.csproj", [], ["AdditionalFiles"]);
+
+        await Assert.That(ItemIdentities(evaluation, "AdditionalFiles")).Contains("AnalyzerReleases.Shipped.md");
+        await Assert.That(ItemIdentities(evaluation, "AdditionalFiles")).Contains("AnalyzerReleases.Unshipped.md");
+    }
+
+    [Test]
     public async Task ApiTracking_LeavesOutTheInjectedJetBrainsAnnotations()
     {
         // No types of its own: with every undeclared public/internal symbol an error, only the injected JetBrains.Annotations

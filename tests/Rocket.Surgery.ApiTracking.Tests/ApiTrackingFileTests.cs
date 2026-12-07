@@ -3,6 +3,24 @@ namespace Rocket.Surgery.ApiTracking.Tests;
 public class ApiTrackingFileTests
 {
     [Test]
+    public async Task A_sarif_log_that_is_not_valid_json_fails_with_an_error_naming_it()
+    {
+        // What two compilations writing one log at once left behind: a property name cut off by the other's output.
+        var path = Path.Combine(Path.GetTempPath(), $"api-tracking-{Guid.NewGuid():N}.sarif");
+        await File.WriteAllTextAsync(path, """{ "runs": [ { "results": [ { "ruleId"s": "RS0016" } ] } ] }""");
+        try
+        {
+            var exception = await Assert.That(() => SarifLog.Read(path)).Throws<ApiTrackingException>();
+
+            await Assert.That(exception!.Message).Contains(path);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Test]
     public async Task Api_files_list_each_entry_once_in_the_code_fix_order_under_the_nullable_header()
     {
         var content = ApiFile.Render(["b.Z", "B.a", "a.Y", "B.a", "~A.x"], "#nullable enable\r\nold\r\n");

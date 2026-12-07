@@ -188,6 +188,75 @@ public class ApiTrackerTests
         await Assert.That(verify.ChangedFiles).IsEmpty();
     }
 
+    [Test]
+    [Timeout(600_000)]
+    public async Task Merges_every_compilation_of_a_project_built_more_than_once(CancellationToken cancellationToken)
+    {
+        // The solution builds lib once; app builds it again under another global property (as a browser app's
+        // AdditionalProperties="RuntimeIdentifier=browser-wasm" does), with a different API. Same project, same framework: both
+        // compilations must report, each to its own SARIF log, and the shipped file lists both APIs.
+        using var solution = new ScratchSolution();
+        solution.Write(
+            "lib/lib.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+                <Nullable>enable</Nullable>
+              </PropertyGroup>
+              <PropertyGroup Condition="'$(Flavor)' != ''">
+                <DefineConstants>$(DefineConstants);FLAVORED</DefineConstants>
+                <OutputPath>bin/$(Flavor)/</OutputPath>
+                <IntermediateOutputPath>obj/$(Flavor)/</IntermediateOutputPath>
+              </PropertyGroup>
+              <ItemGroup>
+                <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+                <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+        solution.Write(
+            "lib/Widget.cs",
+            """
+            namespace Lib;
+
+            public static class Widget
+            {
+            #if FLAVORED
+                public static void Flavored() { }
+            #else
+                public static void Plain() { }
+            #endif
+            }
+            """
+        );
+        solution.Write("lib/PublicAPI.Shipped.txt", "#nullable enable\n");
+        solution.Write("lib/PublicAPI.Unshipped.txt", "#nullable enable\n");
+        solution.Write(
+            "app/app.csproj",
+            """
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>
+                <TargetFramework>net10.0</TargetFramework>
+              </PropertyGroup>
+              <ItemGroup>
+                <ProjectReference Include="../lib/lib.csproj" AdditionalProperties="Flavor=Second" />
+              </ItemGroup>
+            </Project>
+            """
+        );
+        solution.Write("app/App.cs", "namespace App;\n\ninternal static class Program\n{\n    private static void Main() => Lib.Widget.Flavored();\n}\n");
+        solution.CreateSolution("lib/lib.csproj", "app/app.csproj");
+
+        await ApiTracker.RunAsync(new(solution.Solution), cancellationToken);
+
+        await Assert.That(solution.Read("lib/PublicAPI.Shipped.txt")).IsEqualTo(
+            "#nullable enable\nLib.Widget\nstatic Lib.Widget.Flavored() -> void\nstatic Lib.Widget.Plain() -> void\n"
+        );
+        await Assert.That(solution.Read("lib/PublicAPI.Unshipped.txt")).IsEqualTo("#nullable enable\n");
+    }
+
     private sealed class ScratchSolution : IDisposable
     {
         private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("api-tracker-tests-");
@@ -203,16 +272,10 @@ public class ApiTrackerTests
 
         public string Read(string path) => File.ReadAllText(Path.Combine(_directory.FullName, path));
 
-        public void CreateSolution() =>
-            Write(
-                "scratch.slnx",
-                """
-                <Solution>
-                  <Project Path="an/an.csproj" />
-                  <Project Path="lib/lib.csproj" />
-                </Solution>
-                """
-            );
+        public void CreateSolution() => CreateSolution("an/an.csproj", "lib/lib.csproj");
+
+        public void CreateSolution(params string[] projects) =>
+            Write("scratch.slnx", $"<Solution>\n{string.Concat(projects.Select(z => $"  <Project Path=\"{z}\" />\n"))}</Solution>\n");
 
         public void Dispose()
         {
