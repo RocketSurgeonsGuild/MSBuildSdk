@@ -54,12 +54,19 @@ public sealed class ApplyDependencyFloor : Task
                     var id = (string?)dependency.Attribute("id") ?? "";
                     var version = (string?)dependency.Attribute("version") ?? "";
                     // A plain version is a minimum. Anything else (a range, a prerelease) stays as it was packed.
-                    if (!floors.TryGetValue(id, out var floor) || !Version.TryParse(version, out var current) || floor >= current)
+                    if (!floors.TryGetValue(id, out var floor) || !Version.TryParse(version, out var current))
                         continue;
 
-                    dependency.SetAttributeValue("version", floor.ToString(3));
+                    // Before 1.0 the next minor version is the breaking one, so a 0.x package is also capped below it:
+                    // 0.7.3 becomes [0.7.0, 0.8.0). From 1.0 on there is no upper bound.
+                    var minimum = floor < current ? floor : current;
+                    var lowered = minimum.Major == 0 ? $"[{minimum.ToString(3)}, 0.{minimum.Minor + 1}.0)" : minimum.ToString(3);
+                    if (lowered == version)
+                        continue;
+
+                    dependency.SetAttributeValue("version", lowered);
                     changed = true;
-                    Log.LogMessage(MessageImportance.High, "{0}: {1} {2} -> {3} ({4})", Path.GetFileName(package), id, version, floor.ToString(3), targetFramework);
+                    Log.LogMessage(MessageImportance.High, "{0}: {1} {2} -> {3} ({4})", Path.GetFileName(package), id, version, lowered, targetFramework);
                 }
             }
 

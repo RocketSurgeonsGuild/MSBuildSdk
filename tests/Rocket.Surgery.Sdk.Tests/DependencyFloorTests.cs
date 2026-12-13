@@ -73,13 +73,14 @@ public class DependencyFloorTests
     }
 
     [Test]
-    public async Task The_Task_Rewrites_Only_Plain_Minimums_Of_Floor_Packages()
+    public async Task The_Task_Rewrites_Only_Plain_Minimums_Of_Floor_Packages_And_Caps_Those_Before_1_0()
     {
         using var directory = new TempDirectory();
-        var assets = directory.Write("project.assets.json", Assets(Package("Fx.Logging", "11.0.1"), Package("Fx.Primitives", "11.0.1"), Package("Other", "3.2.1")));
+        var assets = directory.Write("project.assets.json", Assets(Package("Fx.Logging", "11.0.1"), Package("Fx.Primitives", "11.0.1"), Package("Fx.Configuration", "0.7.3"), Package("Fx.FileExtensions", "0.4.0"), Package("Other", "3.2.1")));
         var package = directory.Package(
             "Lib.1.0.0.nupkg",
-            ("net11.0", [("Fx.Logging", "11.0.1"), ("Fx.Primitives", "[11.0.1]"), ("Other", "3.2.1")]),
+            // Before 1.0 a floor package is also capped below its next minor version, even when it is already at its floor.
+            ("net11.0", [("Fx.Logging", "11.0.1"), ("Fx.Primitives", "[11.0.1]"), ("Fx.Configuration", "0.7.3"), ("Fx.FileExtensions", "0.4.0"), ("Other", "3.2.1")]),
             // No such target in the assets file, so nothing is known about it.
             ("netstandard2.0", [("Fx.Logging", "11.0.1")])
         );
@@ -88,7 +89,14 @@ public class DependencyFloorTests
         await Assert.That(task.Execute()).IsTrue();
 
         await Assert.That(Dependencies(package)).IsEquivalentTo(
-            ["net11.0 Fx.Logging 11.0.0", "net11.0 Fx.Primitives [11.0.1]", "net11.0 Other 3.2.1", "netstandard2.0 Fx.Logging 11.0.1"]
+            [
+                "net11.0 Fx.Logging 11.0.0",
+                "net11.0 Fx.Primitives [11.0.1]",
+                "net11.0 Fx.Configuration [0.7.0, 0.8.0)",
+                "net11.0 Fx.FileExtensions [0.4.0, 0.5.0)",
+                "net11.0 Other 3.2.1",
+                "netstandard2.0 Fx.Logging 11.0.1",
+            ]
         );
 
         // Nothing left to change: the package is not written again.

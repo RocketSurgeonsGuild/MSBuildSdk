@@ -5,9 +5,10 @@
         A library is restored, built and tested against the latest patch of its dependencies, and by default that patch is also the
         minimum its package asks for. An application pinned to an earlier patch then fails to restore (NU1605, a package downgrade).
         With the switch on, a packed package's nuspec is rewritten to ask for the first release of the major version instead
-        (11.0.1 becomes 11.0.0), or of the minor version for a package that is still 0.x (0.7.3 becomes 0.7.0), for the packages
-        listed in RocketSurgeryDependencyFloorPackage. Only the minimum changes: no upper bound is added, and the project itself
-        still restores the version it was given.
+        (11.0.1 becomes 11.0.0), for the packages listed in RocketSurgeryDependencyFloorPackage. From 1.0 on only the minimum
+        changes and no upper bound is added. A package that is still 0.x drops to the first release of its minor version and is
+        capped below the next one, which before 1.0 is the breaking one: 0.7.3 becomes [0.7.0, 0.8.0). The project itself still
+        restores the version it was given.
 
         The floor is raised where the rest of the restore graph needs more, so the package never asks for less than its own
         dependencies do: a dependency that needs 10.0.6 of a listed package makes 10.0.6 the floor, for that package and for the

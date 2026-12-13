@@ -268,9 +268,10 @@ fails to restore with NU1605 (a package downgrade).
 
 Set `RocketSurgeryDependencyFloor=true` and, after `Pack`, the dependencies in the package's nuspec
 (and the `.snupkg`'s) are rewritten to ask for the first release of the major version instead:
-`11.0.1` becomes `11.0.0`. A package that is still `0.x` drops to the first release of its minor
-version: `0.7.3` becomes `0.7.0`. Only the minimum changes. No upper bound is added, and the project
-still restores the version `Directory.Packages.props` gives it.
+`11.0.1` becomes `11.0.0`. From 1.0 on only the minimum changes and no upper bound is added. A package
+that is still `0.x` drops to the first release of its minor version and is capped below the next
+one, which before 1.0 is the breaking one: `0.7.3` becomes `[0.7.0, 0.8.0)`. The project still restores
+the version `Directory.Packages.props` gives it.
 
 - It applies to the packages listed in `RocketSurgeryDependencyFloorPackage`. The default list is every
   `Microsoft.Bcl.*`, `Microsoft.Extensions.*` and `System.*` package that ships from
