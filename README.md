@@ -279,12 +279,26 @@ still restores the version `Directory.Packages.props` gives it.
 - The floor is raised where the rest of the restore graph needs more, so the package never asks for
   less than its own dependencies do. If another dependency needs `10.0.6` of a listed package, `10.0.6`
   is the floor for that package and for the listed packages it depends on.
+- A `PackageReference` can opt in or out itself with `PackDependencyFloor` metadata, which wins over
+  the list.
 - A dependency written as a range or a prerelease is left as it was packed.
 
 | Property / item                       | Default       | Purpose                                                                         |
 | ------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
 | `RocketSurgeryDependencyFloor`        | _(unset/off)_ | opt-in: lower the listed dependencies of packed packages to their first release |
 | `RocketSurgeryDependencyFloorPackage` | see above     | item: the package ids to lower; `Include` or `Remove` to change them            |
+
+```xml
+<ItemGroup>
+  <!-- Not in the list: lower it anyway. -->
+  <PackageReference Include="Serilog" PackDependencyFloor="true" />
+  <!-- In the list: keep the version it was packed with. -->
+  <PackageReference Include="System.Text.Json" PackDependencyFloor="false" />
+</ItemGroup>
+```
+
+Pack runs once for all target frameworks of a multi-targeted project, so the metadata is not seen on
+a `PackageReference` that only exists for one of them; use the item for those.
 
 Add a package only if the first release of each of its major versions (minor, while `0.x`) is one an
 application could be pinned to. In a `Directory.Build.targets`:

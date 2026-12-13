@@ -135,6 +135,46 @@ public class DependencyFloorTests
             Dependencies(Directory.GetFiles(Path.Combine(project.Directory, name, "bin", "Release"), pattern, SearchOption.AllDirectories).Single());
     }
 
+    [Test]
+    [MethodDataSource(typeof(TargetFrameworks), nameof(TargetFrameworks.All))]
+    public async Task Pack_Follows_PackDependencyFloor_Metadata_On_A_PackageReference(string targetFramework)
+    {
+        var major = targetFramework[3..].Split('.')[0];
+        using var project = new SdkTestProject();
+        project.AddProject(
+                    "lib/lib.csproj",
+                    ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: targetFramework)
+                                  .Property("RocketSurgeryDependencyFloor", "true")
+                                  // In the default list, opted out.
+                                  .ItemPackageReference("Microsoft.Extensions.Configuration.Ini", $"{major}.0.1", metadata: new Dictionary<string, string?> { ["PackDependencyFloor"] = "false" })
+                                  // In the default list, left to it. Unrelated to the one above, which would otherwise hold it up.
+                                  .ItemPackageReference("System.IO.Hashing", $"{major}.0.1")
+                                  // Not in the list, opted in.
+                                  .ItemPackageReference("Humanizer.Core", "2.14.1", metadata: new Dictionary<string, string?> { ["PackDependencyFloor"] = "true" })
+                )
+               .AddFile("lib/Class1.cs", """
+                   namespace Scratch;
+
+                   /// <summary>A class.</summary>
+                   public static class Class1;
+                   """)
+               .AddFile("lib/PublicAPI.Shipped.txt", "")
+               .AddFile("lib/PublicAPI.Unshipped.txt", """
+                   #nullable enable
+                   Scratch.Class1
+                   """);
+        await project.DotnetPack("lib");
+
+        var package = Directory.GetFiles(Path.Combine(project.Directory, "lib", "bin", "Release"), "*.nupkg", SearchOption.AllDirectories).Single();
+        await Assert.That(Dependencies(package)).IsEquivalentTo(
+            [
+                $"{targetFramework} Humanizer.Core 2.0.0",
+                $"{targetFramework} Microsoft.Extensions.Configuration.Ini {major}.0.1",
+                $"{targetFramework} System.IO.Hashing {major}.0.0",
+            ]
+        );
+    }
+
     private static Dictionary<string, Version> Compute(params JsonNode[] libraries)
     {
         using var directory = new TempDirectory();

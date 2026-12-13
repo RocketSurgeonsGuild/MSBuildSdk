@@ -15,6 +15,7 @@
     <File Path="src\common\GitVersion.targets" />
     <File Path="src\common\ImplicitPackageReferences.targets" />
     <File Path="src\common\SourceLink.props" />
+    <File Path="src\common\Tasks.targets" />
     <File Path="src\common\Testing.props" />
     <File Path="src\common\Testing.targets" />
   </Folder>

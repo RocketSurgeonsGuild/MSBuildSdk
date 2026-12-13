@@ -17,11 +17,13 @@
         (the src/libraries projects with IsPackable=true): each has an x.0.0 release for every .NET version. Add a package only if
         the first release of each of its major versions (minor, while 0.x) is one an application could be pinned to.
         Microsoft.Extensions packages with their own versioning (AI, Http.Resilience, ServiceDiscovery) are not in it.
-    -->
-    <PropertyGroup>
-        <RocketSurgeryTasksAssembly Condition="'$(RocketSurgeryTasksAssembly)' == ''">$(MSBuildThisFileDirectory)tasks/Rocket.Surgery.MSBuild.Tasks.dll</RocketSurgeryTasksAssembly>
-    </PropertyGroup>
 
+        A PackageReference can also say so itself, which wins over the list: PackDependencyFloor="true" lowers that package,
+        PackDependencyFloor="false" leaves it as it was packed. Pack runs once for all target frameworks of a multi-targeted
+        project, so a PackageReference that only exists for one of them is not seen: use the item for those.
+
+        The task is declared in Tasks.targets.
+    -->
     <ItemGroup Condition="'$(RocketSurgeryDependencyFloor)' == 'true'">
         <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.AsyncInterfaces" />
         <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.Cryptography" />
@@ -125,8 +127,6 @@
         <RocketSurgeryDependencyFloorPackage Include="System.Windows.Extensions" />
     </ItemGroup>
 
-    <UsingTask TaskName="Rocket.Surgery.MSBuild.Tasks.ApplyDependencyFloor" AssemblyFile="$(RocketSurgeryTasksAssembly)" />
-
     <Target Name="RocketSurgeryApplyDependencyFloor" AfterTargets="Pack" Condition="'$(RocketSurgeryDependencyFloor)' == 'true' and '$(IsPackable)' == 'true'">
         <PropertyGroup>
             <_RsgSdkDependencyFloorAssetsFile>$(ProjectAssetsFile)</_RsgSdkDependencyFloorAssetsFile>
@@ -136,12 +136,15 @@
         <ItemGroup>
             <_RsgSdkDependencyFloorPackage Include="$(_RsgSdkDependencyFloorPackage).nupkg;$(_RsgSdkDependencyFloorPackage).snupkg" />
             <_RsgSdkDependencyFloorPackage Remove="@(_RsgSdkDependencyFloorPackage)" Condition="!Exists('%(Identity)')" />
+            <_RsgSdkDependencyFloorId Include="@(RocketSurgeryDependencyFloorPackage)" />
+            <_RsgSdkDependencyFloorId Include="@(PackageReference->WithMetadataValue('PackDependencyFloor', 'true'))" />
+            <_RsgSdkDependencyFloorId Remove="@(PackageReference->WithMetadataValue('PackDependencyFloor', 'false'))" />
         </ItemGroup>
         <ApplyDependencyFloor
-            Condition="'@(_RsgSdkDependencyFloorPackage)' != '' and '@(RocketSurgeryDependencyFloorPackage)' != '' and Exists('$(_RsgSdkDependencyFloorAssetsFile)')"
+            Condition="'@(_RsgSdkDependencyFloorPackage)' != '' and '@(_RsgSdkDependencyFloorId)' != '' and Exists('$(_RsgSdkDependencyFloorAssetsFile)')"
             Packages="@(_RsgSdkDependencyFloorPackage)"
             AssetsFile="$(_RsgSdkDependencyFloorAssetsFile)"
-            FloorPackages="@(RocketSurgeryDependencyFloorPackage)"
+            FloorPackages="@(_RsgSdkDependencyFloorId)"
         />
     </Target>
 </Project>
