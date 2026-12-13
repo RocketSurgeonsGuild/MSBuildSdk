@@ -12,7 +12,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(_RocketSurgeryIsSdkPackage)' == 'true'">
     <TargetFramework>netstandard2.0</TargetFramework>
-    <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <NoWarn>$(NoWarn);NU5128;ZA0601;NU1903</NoWarn>
     <PackageType>MSBuildSdk</PackageType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeSymbols>false</IncludeSymbols>

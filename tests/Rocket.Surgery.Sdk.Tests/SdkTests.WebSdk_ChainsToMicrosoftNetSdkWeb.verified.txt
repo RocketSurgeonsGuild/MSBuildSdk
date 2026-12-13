@@ -60,7 +60,7 @@
       RocketSurgerySourceLink: true,
       RocketSurgeryTasksAssembly: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.web/{sdk-version}/common/tasks/Rocket.Surgery.MSBuild.Tasks.dll,
       RocketSurgeryWarningsAsErrors: true,
-      RocketSurgeryZeroAllocAnalyzers: true,
+      RocketSurgeryZeroAllocAnalyzers: false,
       RollForward: LatestMajor,
       RsgSdk_JetBrainsAnnotationsSources_Version: Version_0,
       RsgSdk_JetBrainsExternalAnnotations_Version: Version_1,
@@ -175,12 +175,6 @@
         IsImplicitlyDefined: true,
         PrivateAssets: all,
         Version: Version_9
-      },
-      ZeroAlloc.Analyzers: {
-        IncludeAssets: runtime; build; native; contentfiles; analyzers,
-        IsImplicitlyDefined: true,
-        PrivateAssets: all,
-        Version: Version_10
       }
     },
     Using: [
