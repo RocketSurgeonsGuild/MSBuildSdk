@@ -32,7 +32,8 @@ internal static class DependencyFloor
     public static Dictionary<string, Version> Compute(XElement assets, string targetFramework, ISet<string> floorPackages)
     {
         var floors = new Dictionary<string, Version>(StringComparer.OrdinalIgnoreCase);
-        var target = assets.Element("targets")?.Elements().FirstOrDefault(z => string.Equals(Key(z), targetFramework, StringComparison.OrdinalIgnoreCase));
+        var shortName = ShortFrameworkName(targetFramework);
+        var target = assets.Element("targets")?.Elements().FirstOrDefault(z => string.Equals(ShortFrameworkName(Key(z)), shortName, StringComparison.OrdinalIgnoreCase));
         if (target is null)
             return floors;
 
@@ -82,6 +83,40 @@ internal static class DependencyFloor
 
         return floors;
     }
+
+    /// <summary>
+    /// The short name of a target framework ("netstandard2.0", "net472", "net10.0"), which is how the assets file names its targets. A
+    /// nuspec writes the frameworks before .NET 5 the long way (".NETStandard2.0", ".NETFramework4.7.2", ".NETCoreApp3.1"), and the
+    /// assets file of an older SDK writes all of them as ".NETStandard,Version=v2.0".
+    /// </summary>
+    internal static string ShortFrameworkName(string targetFramework)
+    {
+        var name = targetFramework.Trim().Replace(",Version=v", "");
+        if (name.StartsWith(NetStandard, StringComparison.OrdinalIgnoreCase))
+        {
+            var version = name[NetStandard.Length..];
+            return "netstandard" + version;
+        }
+
+        if (name.StartsWith(NetFramework, StringComparison.OrdinalIgnoreCase))
+        {
+            var version = name[NetFramework.Length..].Replace(".", "");
+            return "net" + version;
+        }
+
+        if (name.StartsWith(NetCoreApp, StringComparison.OrdinalIgnoreCase))
+        {
+            // .NETCoreApp is "netcoreapp3.1" up to 3.1 and "net5.0" from there on.
+            var version = name[NetCoreApp.Length..];
+            return ( Version.TryParse(version, out var parsed) && parsed.Major >= 5 ? "net" : "netcoreapp" ) + version;
+        }
+
+        return name;
+    }
+
+    private const string NetStandard = ".NETStandard";
+    private const string NetFramework = ".NETFramework";
+    private const string NetCoreApp = ".NETCoreApp";
 
     private static bool Raise(Dictionary<string, Version> floors, string id, Version? minimum)
     {

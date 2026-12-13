@@ -107,6 +107,59 @@ public class DependencyFloorTests
     }
 
     [Test]
+    [Arguments("net11.0", "net11.0")]
+    [Arguments("net10.0-windows7.0", "net10.0-windows7.0")]
+    [Arguments(".NETStandard2.0", "netstandard2.0")]
+    [Arguments(".NETStandard,Version=v2.0", "netstandard2.0")]
+    [Arguments(".NETFramework4.7.2", "net472")]
+    [Arguments(".NETFramework,Version=v4.8", "net48")]
+    [Arguments(".NETCoreApp3.1", "netcoreapp3.1")]
+    [Arguments(".NETCoreApp,Version=v10.0", "net10.0")]
+    public async Task A_Target_Framework_Is_Matched_By_Its_Short_Name(string targetFramework, string shortName) => await Assert.That(DependencyFloor.ShortFrameworkName(targetFramework)).IsEqualTo(shortName);
+
+    [Test]
+    public async Task The_Task_Finds_The_Target_Of_A_Framework_The_Nuspec_Names_The_Long_Way()
+    {
+        using var directory = new TempDirectory();
+        var assets = directory.Write("project.assets.json", Assets("netstandard2.0", Package("Fx.Logging", "10.0.16"), Package("Other", "3.2.1")));
+        // What NuGet writes for a netstandard2.0 library.
+        var package = directory.Package("Lib.1.0.0.nupkg", (".NETStandard2.0", [("Fx.Logging", "10.0.16"), ("Other", "3.2.1")]));
+
+        var task = new ApplyDependencyFloor { BuildEngine = new FakeBuildEngine(), Packages = [new TaskItem(package)], AssetsFile = assets, FloorPackages = [.. FloorPackages.Select(z => new TaskItem(z))] };
+        await Assert.That(task.Execute()).IsTrue();
+
+        await Assert.That(Dependencies(package)).IsEquivalentTo([".NETStandard2.0 Fx.Logging 10.0.0", ".NETStandard2.0 Other 3.2.1"]);
+    }
+
+    [Test]
+    public async Task Pack_Lowers_The_Minimum_Of_A_NetStandard_Library()
+    {
+        using var project = new SdkTestProject();
+        project.AddProject(
+                    "floored/floored.csproj",
+                    ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "netstandard2.0")
+                                  .Property("RocketSurgeryDependencyFloor", "true")
+                                  .ItemPackageReference("System.Collections.Immutable", "10.0.1")
+                                  .ItemPackageReference("Polyfill", "10.11.2", privateAssets: "all")
+                )
+               .AddFile("floored/Class1.cs", """
+                   namespace Scratch;
+
+                   /// <summary>A class.</summary>
+                   public static class Class1;
+                   """)
+               .AddFile("floored/PublicAPI.Shipped.txt", "")
+               .AddFile("floored/PublicAPI.Unshipped.txt", """
+                   #nullable enable
+                   Scratch.Class1
+                   """);
+        await project.DotnetPack("floored");
+
+        var package = Directory.GetFiles(Path.Combine(project.Directory, "floored", "bin", "Release"), "*.nupkg", SearchOption.AllDirectories).Single();
+        await Assert.That(Dependencies(package)).IsEquivalentTo([".NETStandard2.0 System.Collections.Immutable 10.0.0"]);
+    }
+
+    [Test]
     [MethodDataSource(typeof(TargetFrameworks), nameof(TargetFrameworks.All))]
     public async Task Pack_Lowers_The_Minimum_Only_When_Opted_In(string targetFramework)
     {
@@ -189,7 +242,9 @@ public class DependencyFloorTests
         return DependencyFloor.Compute(DependencyFloor.ReadAssets(directory.Write("project.assets.json", Assets(libraries))), "net11.0", FloorPackages);
     }
 
-    private static string Assets(params JsonNode[] libraries)
+    private static string Assets(params JsonNode[] libraries) => Assets("net11.0", libraries);
+
+    private static string Assets(string targetFramework, params JsonNode[] libraries)
     {
         var target = new JsonObject();
         foreach (var library in libraries)
@@ -197,7 +252,7 @@ public class DependencyFloorTests
             target.Add(library["name"]!.GetValue<string>(), library["value"]!.DeepClone());
         }
 
-        return new JsonObject { ["version"] = 3, ["targets"] = new JsonObject { ["net11.0"] = target } }.ToJsonString();
+        return new JsonObject { ["version"] = 3, ["targets"] = new JsonObject { [targetFramework] = target } }.ToJsonString();
     }
 
     private static JsonNode Package(string id, string version, params (string Id, string Range)[] dependencies) => Library("package", id, version, dependencies);
