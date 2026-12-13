@@ -60,6 +60,7 @@
       RocketSurgeryRoslynatorAnalyzers: true,
       RocketSurgerySdkName: Rocket.Surgery.Sdk.Test,
       RocketSurgerySourceLink: true,
+      RocketSurgeryTasksAssembly: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/common/tasks/Rocket.Surgery.MSBuild.Tasks.dll,
       RocketSurgeryWarningsAsErrors: true,
       RocketSurgeryZeroAllocAnalyzers: true,
       RsgSdk_JetBrainsAnnotationsSources_Version: Version_0,
@@ -227,8 +228,8 @@
       {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/Sdk/Sdk.props,
       {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/Sdk/Sdk.targets,
       {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/common/Common.props,
-      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/common/Common.targets,
       {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/common/ContinuousIntegration.targets,
+      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.test/{sdk-version}/common/Common.targets,
       {TempPath}sdk-tests/{id}/tests/tests.csproj
     ],
     NoImports: [
