@@ -1,0 +1,229 @@
+﻿[
+  {
+    Name: sample.csproj,
+    Configuration: Debug,
+    Platform: AnyCPU,
+    TargetFramework: {TargetFramework},
+    Properties: {
+      _RocketSurgeryCommonPropsImported: true,
+      _RocketSurgeryCommonTargetsImported: true,
+      _RocketSurgeryDefaultedGenerateDocumentationFile: true,
+      _RocketSurgeryMustImportMicrosoftNETSdk: true,
+      AnalysisLevel: latest,
+      AnalysisMode: AllEnabledByDefault,
+      BeforeMicrosoftNETSdkTargets: ;{TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/../common/Common.targets,
+      CopyDebugSymbolFilesFromPackages: true,
+      CopyDocumentationFilesFromPackages: true,
+      CustomBeforeDirectoryBuildProps: ;{TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/../common/Common.props,
+      DebugType: portable,
+      EmbeddedResourceUseDependentUponConvention: true,
+      EnableNETAnalyzers: true,
+      Features: strict,
+      GenerateDocumentationFile: false,
+      GeneratePackageOnBuild: false,
+      ImplicitUsings: enable,
+      IncludeBuildOutput: true,
+      IncludeSourceRevisionInInformationalVersion: true,
+      IncludeSymbols: true,
+      IsPackable: false,
+      LangVersion: preview,
+      NoWarn: 1701;1702,
+      NuGetAudit: true,
+      NuGetAuditLevel: moderate,
+      NuGetAuditMode: all,
+      Nullable: enable,
+      OutputType: Library,
+      PackageOutputPath: bin\Debug/,
+      PackageVersion: 1.0.0,
+      ProduceReferenceAssembly: true,
+      PublishDocumentationFile: true,
+      PublishReferencesDocumentationFiles: true,
+      PublishReferencesSymbols: true,
+      PublishRepositoryUrl: true,
+      RocketSurgeryAnalyzers: true,
+      RocketSurgeryBannedApiAnalyzers: true,
+      RocketSurgeryBannedNewtonsoftJson: true,
+      RocketSurgeryCodeAnalysisAnalyzers: true,
+      RocketSurgeryDefaultWarningsAsErrors: true,
+      RocketSurgeryEditorConfig: true,
+      RocketSurgeryEditorConfigJetBrains: true,
+      RocketSurgeryEditorConfigRoslynator: true,
+      RocketSurgeryGitVersion: true,
+      RocketSurgeryJetBrainsAnnotations: true,
+      RocketSurgeryPublicApiAnalyzers: true,
+      RocketSurgeryRoslynatorAnalyzers: true,
+      RocketSurgerySdkName: Rocket.Surgery.Sdk,
+      RocketSurgerySourceLink: true,
+      RocketSurgeryWarningsAsErrors: true,
+      RsgSdk_JetBrainsAnnotationsSources_Version: Version_0,
+      RsgSdk_MicrosoftCodeAnalysisAnalyzers_Version: Version_1,
+      RsgSdk_MicrosoftCodeAnalysisBannedApiAnalyzers_Version: Version_2,
+      RsgSdk_MicrosoftCodeAnalysisCSharp_Version: Version_1,
+      RsgSdk_MicrosoftCodeAnalysisPublicApiAnalyzers_Version: Version_2,
+      RsgSdk_MicrosoftSbomTargets_Version: Version_3,
+      RsgSdk_MicrosoftTestingExtensionsAzureDevOpsReport_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsCodeCoverage_Version: Version_5,
+      RsgSdk_MicrosoftTestingExtensionsCrashDump_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsGitHubActionsReport_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsHangDump_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsHotReload_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsHtmlReport_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsJUnitReport_Version: Version_6,
+      RsgSdk_MicrosoftTestingExtensionsRetry_Version: Version_4,
+      RsgSdk_MicrosoftTestingExtensionsTrxReport_Version: Version_4,
+      RsgSdk_RocketSurgeryExtensionsTestingFakeItEasy_Version: Version_7,
+      RsgSdk_RocketSurgeryExtensionsTestingSourceGenerators_Version: Version_7,
+      RsgSdk_RocketSurgeryExtensionsTestingTUnit_Version: Version_7,
+      RsgSdk_RoslynatorAnalyzers_Version: Version_8,
+      RsgSdk_RoslynatorCodeAnalysisAnalyzers_Version: Version_8,
+      RsgSdk_RoslynatorCodeFixes_Version: Version_8,
+      RsgSdk_RoslynatorFormattingAnalyzers_Version: Version_8,
+      RsgSdk_RoslynatorRefactorings_Version: Version_8,
+      SymbolPackageFormat: snupkg,
+      TargetFramework: {TargetFramework},
+      TreatWarningsAsErrors: false,
+      Version: 1.0.0,
+      WarningsAsErrors: NU1605;SYSLIB0011
+    },
+    AdditionalFiles: [
+      {
+        Name: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/BannedSymbols.NewtonsoftJson.txt,
+        Visible: false
+      },
+      {
+        Name: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/BannedSymbols.txt,
+        Visible: false
+      }
+    ],
+    PackageReference: {
+      JetBrains.Annotations.Sources: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_0
+      },
+      Microsoft.CodeAnalysis.Analyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_1
+      },
+      Microsoft.CodeAnalysis.BannedApiAnalyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_2
+      },
+      Microsoft.CodeAnalysis.PublicApiAnalyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_2
+      },
+      Roslynator.Analyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_8
+      },
+      Roslynator.CodeAnalysis.Analyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_8
+      },
+      Roslynator.CodeFixes: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_8
+      },
+      Roslynator.Formatting.Analyzers: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_8
+      },
+      Roslynator.Refactorings: {
+        IncludeAssets: runtime; build; native; contentfiles; analyzers,
+        IsImplicitlyDefined: true,
+        PrivateAssets: all,
+        Version: Version_8
+      }
+    },
+    Using: [
+      JetBrains.Annotations,
+      System,
+      System.Collections.Generic,
+      System.IO,
+      System.Linq,
+      System.Net.Http,
+      System.Threading,
+      System.Threading.Tasks
+    ],
+    Imports: [
+      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/Sdk.props,
+      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/Sdk.targets,
+      {UserProfile}.vscode-insiders/extensions/ms-dotnettools.csdevkit-11.15.36-darwin-arm64/dist/msbuild/Microsoft.NET.ProjectData.targets,
+      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/Common.props,
+      {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/Common.targets,
+      {TempPath}sdk-tests/{id}/sample/sample.csproj
+    ],
+    NoImports: [
+      {
+        ProjectFilePath: {UserProfile}.vscode-insiders/extensions/ms-dotnettools.csdevkit-11.15.36-darwin-arm64/dist/msbuild/Microsoft.NET.ProjectData.targets,
+        Imports: [
+          {
+            Path: $(CSharpDevKitAdditionalProjectDataTargets),
+            Reason: false condition; ('$(CSharpDevKitAdditionalProjectDataTargets)' != '' was evaluated as '' != '').
+          }
+        ]
+      },
+      {
+        ProjectFilePath: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/Sdk.props,
+        Imports: [
+          {
+            Path: $(MSBuildThisFileDirectory)../common/Common.props,
+            Reason: false condition; ('$(_RocketSurgeryMustImportMicrosoftNETSdk)' != 'true' and '$(_RocketSurgeryCommonPropsImported)' != 'true' was evaluated as 'true' != 'true' and 'true' != 'true').
+          }
+        ]
+      },
+      {
+        ProjectFilePath: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/ContinuousIntegration.props,
+        Imports: [
+          {
+            Path: $(MSBuildThisFileDirectory)ci/azuredevops.props,
+            Reason: false condition; ('$(TF_BUILD)'!='' was evaluated as ''!='').
+          }
+        ]
+      },
+      {
+        ProjectFilePath: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/ContinuousIntegration.targets,
+        Imports: [
+          {
+            Path: $(MSBuildThisFileDirectory)ci/azuredevops.targets,
+            Reason: false condition; ('$(TF_BUILD)'!='' was evaluated as ''!='').
+          }
+        ]
+      },
+      {
+        ProjectFilePath: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/Common.props,
+        Imports: [
+          {
+            Path: $(MSBuildThisFileDirectory)Testing.props,
+            Reason: false condition; ('$(IsTestProject)' == 'true' was evaluated as '' == 'true').
+          }
+        ]
+      },
+      {
+        ProjectFilePath: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/Common.targets,
+        Imports: [
+          {
+            Path: $(MSBuildThisFileDirectory)Testing.targets,
+            Reason: false condition; ('$(IsTestProject)' == 'true' was evaluated as '' == 'true').
+          }
+        ]
+      }
+    ]
+  }
+]
