@@ -2,7 +2,6 @@
   <PropertyGroup>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <PackageOutputPath>$(SolutionDir)artifacts/nuget-local</PackageOutputPath>
-    <PackageOutputPath Condition="'$(Configuration)' == 'Release'">$(SolutionDir)artifacts/nuget</PackageOutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(_RocketSurgeryIsSdkPackage)' == 'true'">
     <NoBuildOutput>true</NoBuildOutput>

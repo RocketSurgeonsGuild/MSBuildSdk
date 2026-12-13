@@ -1,10 +1,10 @@
 [tools]
-dotnet = [{ version = "11.0.101" }, { version = "10.0.15", runtime = "dotnet" }]
-"github:microsoft/apm" = { version = "v0.39.4", bin = "apm" }
+dotnet = [{ version = "11.0.101" }, { version = "10.0.16", runtime = "dotnet" }]
+"github:microsoft/apm" = { version = "v0.40.1", bin = "apm" }
 "github:eljulians/skillfile" = { version = "v1.10.0", bin = "skillfile" }
-hk = "2.15.0"
+hk = "2.16.0"
 pkl = "0.33.1"
-node = "26.14.0"
+node = "26.15.0"
 actionlint = "1.7.12"
 biome = "2.5.2"
 
@@ -20,7 +20,7 @@ biome = "2.5.2"
 "dotnet:NuGet.Mcp.Server" = "1.4.3"
 "dotnet:docfx" = "2.78.5"
 "dotnet:hertzole.docfx2astro" = "1.4.1"
-tombi = "1.11.4"
+tombi = "1.12.0"
 oxfmt = "0.75.0"
 
 [tasks]
