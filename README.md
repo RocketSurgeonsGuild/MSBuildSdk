@@ -88,6 +88,7 @@ File-based apps are detected automatically and get a relaxed analyzer profile.
 - Publish/copy defaults: `PublishRepositoryUrl`, `PublishDocumentationFile`, `PublishReferencesDocumentationFiles`, `PublishReferencesSymbols`, `CopyDebugSymbolFilesFromPackages`, `CopyDocumentationFilesFromPackages` all default `true`
 - Applied editorconfigs/BannedSymbols are embedded into `-bl` binary logs for diagnosability
 - Opt-in [runtime async](#runtime-async) for net11.0+ builds (`RocketSurgeryRuntimeAsync=true`)
+- Opt-in [dependency floors](#dependency-floors-srccommondependencyfloortargets) for packed packages (`RocketSurgeryDependencyFloor=true`)
 
 ### Test projects
 
@@ -258,6 +259,42 @@ or on the command line) to turn on `<Features>runtime-async=on</Features>` for:
 | --------------------------- | ------------- | ------------------------------------------------------------------------------ |
 | `RocketSurgeryRuntimeAsync` | _(unset/off)_ | opt-in: append `runtime-async=on` to `Features` for eligible target frameworks |
 | `UseRuntimeAsync`           | _(unset)_     | set to `false` to opt a single project back out once the switch is on          |
+
+### Dependency floors (`src/common/DependencyFloor.targets`)
+
+A library is restored, built and tested against the latest patch of its dependencies, and by default
+that patch is also the minimum its package asks for. An application pinned to an earlier patch then
+fails to restore with NU1605 (a package downgrade).
+
+Set `RocketSurgeryDependencyFloor=true` and, after `Pack`, the dependencies in the package's nuspec
+(and the `.snupkg`'s) are rewritten to ask for the first release of the major version instead:
+`11.0.1` becomes `11.0.0`. A package that is still `0.x` drops to the first release of its minor
+version: `0.7.3` becomes `0.7.0`. Only the minimum changes. No upper bound is added, and the project
+still restores the version `Directory.Packages.props` gives it.
+
+- It applies to the packages listed in `RocketSurgeryDependencyFloorPackage`. The default list is every
+  `Microsoft.Bcl.*`, `Microsoft.Extensions.*` and `System.*` package that ships from
+  [dotnet/runtime](https://github.com/dotnet/runtime/tree/main/src/libraries) (100 packages, in
+  `src/common/DependencyFloor.targets`).
+- The floor is raised where the rest of the restore graph needs more, so the package never asks for
+  less than its own dependencies do. If another dependency needs `10.0.6` of a listed package, `10.0.6`
+  is the floor for that package and for the listed packages it depends on.
+- A dependency written as a range or a prerelease is left as it was packed.
+
+| Property / item                       | Default       | Purpose                                                                         |
+| ------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `RocketSurgeryDependencyFloor`        | _(unset/off)_ | opt-in: lower the listed dependencies of packed packages to their first release |
+| `RocketSurgeryDependencyFloorPackage` | see above     | item: the package ids to lower; `Include` or `Remove` to change them            |
+
+Add a package only if the first release of each of its major versions (minor, while `0.x`) is one an
+application could be pinned to. In a `Directory.Build.targets`:
+
+```xml
+<ItemGroup>
+  <RocketSurgeryDependencyFloorPackage Include="Serilog" />
+  <RocketSurgeryDependencyFloorPackage Remove="System.Text.Json" />
+</ItemGroup>
+```
 
 ### Source Link (`src/common/SourceLink.props`, only when `RocketSurgerySourceLink=true`)
 

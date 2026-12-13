@@ -15,6 +15,9 @@
     <!-- The analyzers common/ApiTracking.targets adds to consumer builds. -->
     <ProjectReference Include="$(MSBuildThisFileDirectory)Rocket.Surgery.ApiTracking.Analyzers/Rocket.Surgery.ApiTracking.Analyzers.csproj" ReferenceOutputAssembly="false" Private="false" />
     <None Include="$(MSBuildThisFileDirectory)Rocket.Surgery.ApiTracking.Analyzers/bin/$(Configuration)/netstandard2.0/Rocket.Surgery.ApiTracking.Analyzers.dll" Pack="true" PackagePath="common/analyzers" Visible="false" />
+    <!-- The tasks common/DependencyFloor.targets runs in consumer builds. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Rocket.Surgery.MSBuild.Tasks/Rocket.Surgery.MSBuild.Tasks.csproj" ReferenceOutputAssembly="false" Private="false" />
+    <None Include="$(MSBuildThisFileDirectory)Rocket.Surgery.MSBuild.Tasks/bin/$(Configuration)/netstandard2.0/Rocket.Surgery.MSBuild.Tasks.dll" Pack="true" PackagePath="common/tasks" Visible="false" />
   </ItemGroup>
 
   <!--

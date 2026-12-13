@@ -9,6 +9,7 @@
     <File Path="src\common\Common.targets" />
     <File Path="src\common\ContinuousIntegration.props" />
     <File Path="src\common\ContinuousIntegration.targets" />
+    <File Path="src\common\DependencyFloor.targets" />
     <File Path="src\common\coverage.runsettings" />
     <File Path="src\common\GitVersion.props" />
     <File Path="src\common\GitVersion.targets" />
@@ -42,6 +43,7 @@
     <Project Path="src/Rocket.Surgery.ApiTracking.Tool/Rocket.Surgery.ApiTracking.Tool.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo/Rocket.Surgery.AssemblyInfo.csproj" />
     <Project Path="src/Rocket.Surgery.AssemblyInfo.Tasks/Rocket.Surgery.AssemblyInfo.Tasks.csproj" />
+    <Project Path="src/Rocket.Surgery.MSBuild.Tasks/Rocket.Surgery.MSBuild.Tasks.csproj" />
     <Project Path="src/Rocket.Surgery.Sdk.BlazorWebAssembly/Rocket.Surgery.Sdk.BlazorWebAssembly.csproj" />
     <Project Path="src/Rocket.Surgery.Sdk.Razor/Rocket.Surgery.Sdk.Razor.csproj" />
     <Project Path="src/Rocket.Surgery.Sdk.Script/Rocket.Surgery.Sdk.Script.csproj" />
