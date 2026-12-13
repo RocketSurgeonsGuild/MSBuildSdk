@@ -60,7 +60,7 @@
       RocketSurgerySourceLink: true,
       RocketSurgeryTasksAssembly: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/tasks/Rocket.Surgery.MSBuild.Tasks.dll,
       RocketSurgeryWarningsAsErrors: true,
-      RocketSurgeryZeroAllocAnalyzers: true,
+      RocketSurgeryZeroAllocAnalyzers: false,
       RsgSdk_JetBrainsAnnotationsSources_Version: Version_0,
       RsgSdk_JetBrainsExternalAnnotations_Version: Version_1,
       RsgSdk_MicrosoftCodeAnalysisAnalyzers_Version: Version_2,
