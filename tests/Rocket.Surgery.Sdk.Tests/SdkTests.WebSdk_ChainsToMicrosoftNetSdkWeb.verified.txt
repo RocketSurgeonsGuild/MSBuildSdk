@@ -58,6 +58,7 @@
       RocketSurgeryRoslynatorAnalyzers: true,
       RocketSurgerySdkName: Rocket.Surgery.Sdk.Web,
       RocketSurgerySourceLink: true,
+      RocketSurgeryTasksAssembly: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk.web/{sdk-version}/common/tasks/Rocket.Surgery.MSBuild.Tasks.dll,
       RocketSurgeryWarningsAsErrors: true,
       RocketSurgeryZeroAllocAnalyzers: true,
       RollForward: LatestMajor,
