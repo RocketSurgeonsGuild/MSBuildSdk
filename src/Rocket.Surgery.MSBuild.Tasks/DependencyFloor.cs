@@ -67,8 +67,11 @@ internal static class DependencyFloor
         do
         {
             raised = false;
-            foreach (var library in libraries.Where(z => z.Type == "package" && floors.ContainsKey(z.Id)))
+            foreach (var library in libraries)
             {
+                if (library.Type != "package" || !floors.ContainsKey(library.Id))
+                    continue;
+
                 foreach (var (id, minimum) in library.Dependencies)
                 {
                     if (floors.ContainsKey(id))

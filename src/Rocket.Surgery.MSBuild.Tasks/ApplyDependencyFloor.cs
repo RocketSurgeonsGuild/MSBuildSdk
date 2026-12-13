@@ -36,21 +36,27 @@ public sealed class ApplyDependencyFloor : Task
             string nuspecName;
             using (var archive = ZipFile.OpenRead(package))
             {
-                var entry = archive.Entries.Single(z => !z.FullName.Contains('/') && z.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
+                var entry = FindNuspec(archive);
                 nuspecName = entry.FullName;
                 using var stream = entry.Open();
                 nuspec = XDocument.Load(stream);
             }
 
             var changed = false;
-            foreach (var group in nuspec.Descendants().Where(z => z.Name.LocalName == "group" && z.Parent?.Name.LocalName == "dependencies"))
+            foreach (var group in nuspec.Descendants())
             {
+                if (group.Name.LocalName != "group" || group.Parent?.Name.LocalName != "dependencies")
+                    continue;
+
                 var targetFramework = (string?)group.Attribute("targetFramework") ?? "";
                 if (!floorsByTargetFramework.TryGetValue(targetFramework, out var floors))
                     floorsByTargetFramework[targetFramework] = floors = DependencyFloor.Compute(assets, targetFramework, floorPackages);
 
-                foreach (var dependency in group.Elements().Where(z => z.Name.LocalName == "dependency"))
+                foreach (var dependency in group.Elements())
                 {
+                    if (dependency.Name.LocalName != "dependency")
+                        continue;
+
                     var id = (string?)dependency.Attribute("id") ?? "";
                     var version = (string?)dependency.Attribute("version") ?? "";
                     // A plain version is a minimum. Anything else (a range, a prerelease) stays as it was packed.
@@ -81,5 +87,16 @@ public sealed class ApplyDependencyFloor : Task
         }
 
         return !Log.HasLoggedErrors;
+    }
+
+    private static ZipArchiveEntry FindNuspec(ZipArchive archive)
+    {
+        foreach (var entry in archive.Entries)
+        {
+            if (!entry.FullName.Contains('/') && entry.FullName.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase))
+                return entry;
+        }
+
+        throw new InvalidDataException("The package has no nuspec.");
     }
 }
