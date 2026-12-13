@@ -46,6 +46,8 @@
     -->
     <Compile Include="../../src/Rocket.Surgery.AssemblyInfo.Tasks/*.cs" Link="AssemblyInfoTasks/%(Filename)%(Extension)" />
     <Compile Include="../../src/Rocket.Surgery.AssemblyInfo/Manifest/*.cs" Link="AssemblyInfoTasks/Manifest/%(Filename)%(Extension)" />
+    <!-- The SDK's own tasks, compiled in the same way for DependencyFloorTests. -->
+    <Compile Include="../../src/Rocket.Surgery.MSBuild.Tasks/*.cs" Link="SdkTasks/%(Filename)%(Extension)" />
     </ItemGroup>
   <PropertyGroup>
     <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --report-gh --report-trx</TestingPlatformCommandLineArguments>

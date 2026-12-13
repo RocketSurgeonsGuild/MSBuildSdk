@@ -61,6 +61,7 @@
       RocketSurgerySdkName: Rocket.Surgery.Sdk,
       RocketSurgerySingleFileApp: true,
       RocketSurgerySourceLink: true,
+      RocketSurgeryTasksAssembly: {TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/common/tasks/Rocket.Surgery.MSBuild.Tasks.dll,
       RocketSurgeryWarningsAsErrors: true,
       RocketSurgeryZeroAllocAnalyzers: true,
       RollForward: LatestMajor,

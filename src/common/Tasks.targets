@@ -1,0 +1,12 @@
+<Project>
+    <!--
+        The MSBuild tasks the SDK's own targets run, from Rocket.Surgery.MSBuild.Tasks (packed into common/tasks). Declared here, once,
+        so that any file Common.targets imports can use a task without declaring it. A UsingTask is only resolved when a target runs
+        the task, so this costs a build that uses none of them nothing.
+    -->
+    <PropertyGroup>
+        <RocketSurgeryTasksAssembly Condition="'$(RocketSurgeryTasksAssembly)' == ''">$(MSBuildThisFileDirectory)tasks/Rocket.Surgery.MSBuild.Tasks.dll</RocketSurgeryTasksAssembly>
+    </PropertyGroup>
+
+    <UsingTask TaskName="Rocket.Surgery.MSBuild.Tasks.ApplyDependencyFloor" AssemblyFile="$(RocketSurgeryTasksAssembly)" />
+</Project>

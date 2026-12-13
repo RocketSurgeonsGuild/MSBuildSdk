@@ -1,0 +1,151 @@
+<Project>
+    <!--
+        Dependency floors, opt-in with RocketSurgeryDependencyFloor=true.
+
+        A library is restored, built and tested against the latest patch of its dependencies, and by default that patch is also the
+        minimum its package asks for. An application pinned to an earlier patch then fails to restore (NU1605, a package downgrade).
+        With the switch on, a packed package's nuspec is rewritten to ask for the first release of the major version instead
+        (11.0.1 becomes 11.0.0), for the packages listed in RocketSurgeryDependencyFloorPackage. From 1.0 on only the minimum
+        changes and no upper bound is added. A package that is still 0.x drops to the first release of its minor version and is
+        capped below the next one, which before 1.0 is the breaking one: 0.7.3 becomes [0.7.0, 0.8.0). The project itself still
+        restores the version it was given.
+
+        The floor is raised where the rest of the restore graph needs more, so the package never asks for less than its own
+        dependencies do: a dependency that needs 10.0.6 of a listed package makes 10.0.6 the floor, for that package and for the
+        listed packages it depends on (see Rocket.Surgery.MSBuild.Tasks.DependencyFloor).
+
+        The default list is every Microsoft.Bcl.*, Microsoft.Extensions.* and System.* package that ships from dotnet/runtime
+        (the src/libraries projects with IsPackable=true): each has an x.0.0 release for every .NET version. Add a package only if
+        the first release of each of its major versions (minor, while 0.x) is one an application could be pinned to.
+        Microsoft.Extensions packages with their own versioning (AI, Http.Resilience, ServiceDiscovery) are not in it.
+
+        A PackageReference can also say so itself, which wins over the list: PackDependencyFloor="true" lowers that package,
+        PackDependencyFloor="false" leaves it as it was packed. Pack runs once for all target frameworks of a multi-targeted
+        project, so a PackageReference that only exists for one of them is not seen: use the item for those.
+
+        The task is declared in Tasks.targets.
+    -->
+    <ItemGroup Condition="'$(RocketSurgeryDependencyFloor)' == 'true'">
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.AsyncInterfaces" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.Cryptography" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.Memory" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.Numerics" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Bcl.TimeProvider" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Caching.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Caching.Memory" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.Binder" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.CommandLine" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.FileExtensions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.Ini" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.Json" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.UserSecrets" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Configuration.Xml" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.DependencyInjection" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.DependencyInjection.Specification.Tests" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.DependencyModel" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Diagnostics" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Diagnostics.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.FileProviders.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.FileProviders.Composite" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.FileProviders.Physical" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.FileSystemGlobbing" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Hosting" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Hosting.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Hosting.Systemd" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Hosting.WindowsServices" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Http" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.Abstractions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.Configuration" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.Console" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.Debug" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.EventLog" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.EventSource" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Logging.TraceSource" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Options" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Options.DataAnnotations" />
+        <RocketSurgeryDependencyFloorPackage Include="Microsoft.Extensions.Primitives" />
+        <RocketSurgeryDependencyFloorPackage Include="System.CodeDom" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Collections.Immutable" />
+        <RocketSurgeryDependencyFloorPackage Include="System.ComponentModel.Composition" />
+        <RocketSurgeryDependencyFloorPackage Include="System.ComponentModel.Composition.Registration" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition.AttributedModel" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition.Convention" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition.Hosting" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition.Runtime" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Composition.TypedParts" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Configuration.ConfigurationManager" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Data.Odbc" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Data.OleDb" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Diagnostics.DiagnosticSource" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Diagnostics.EventLog" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Diagnostics.PerformanceCounter" />
+        <RocketSurgeryDependencyFloorPackage Include="System.DirectoryServices" />
+        <RocketSurgeryDependencyFloorPackage Include="System.DirectoryServices.AccountManagement" />
+        <RocketSurgeryDependencyFloorPackage Include="System.DirectoryServices.Protocols" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Formats.Asn1" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Formats.Cbor" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Formats.Nrbf" />
+        <RocketSurgeryDependencyFloorPackage Include="System.IO.Hashing" />
+        <RocketSurgeryDependencyFloorPackage Include="System.IO.Packaging" />
+        <RocketSurgeryDependencyFloorPackage Include="System.IO.Pipelines" />
+        <RocketSurgeryDependencyFloorPackage Include="System.IO.Ports" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Linq.AsyncEnumerable" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Management" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Memory.Data" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Net.Http.Json" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Net.Http.WinHttpHandler" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Net.ServerSentEvents" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Numerics.Tensors" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Reflection.Context" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Reflection.Metadata" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Reflection.MetadataLoadContext" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Resources.Extensions" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Runtime.Caching" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Runtime.Serialization.Formatters" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Runtime.Serialization.Schema" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Security.Cryptography.Cose" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Security.Cryptography.Pkcs" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Security.Cryptography.ProtectedData" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Security.Cryptography.Xml" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Security.Permissions" />
+        <RocketSurgeryDependencyFloorPackage Include="System.ServiceModel.Syndication" />
+        <RocketSurgeryDependencyFloorPackage Include="System.ServiceProcess.ServiceController" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Speech" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Text.Encoding.CodePages" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Text.Encodings.Web" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Text.Json" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Threading.AccessControl" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Threading.Channels" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Threading.RateLimiting" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Threading.Tasks.Dataflow" />
+        <RocketSurgeryDependencyFloorPackage Include="System.Windows.Extensions" />
+    </ItemGroup>
+
+    <Target Name="RocketSurgeryApplyDependencyFloor" AfterTargets="Pack" Condition="'$(RocketSurgeryDependencyFloor)' == 'true' and '$(IsPackable)' == 'true'">
+        <PropertyGroup>
+            <_RsgSdkDependencyFloorAssetsFile>$(ProjectAssetsFile)</_RsgSdkDependencyFloorAssetsFile>
+            <_RsgSdkDependencyFloorAssetsFile Condition="'$(_RsgSdkDependencyFloorAssetsFile)' == ''">$(MSBuildProjectExtensionsPath)project.assets.json</_RsgSdkDependencyFloorAssetsFile>
+            <_RsgSdkDependencyFloorPackage>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(PackageOutputPath)', '$(PackageId).$(PackageVersion)'))</_RsgSdkDependencyFloorPackage>
+        </PropertyGroup>
+        <ItemGroup>
+            <_RsgSdkDependencyFloorPackage Include="$(_RsgSdkDependencyFloorPackage).nupkg;$(_RsgSdkDependencyFloorPackage).snupkg" />
+            <_RsgSdkDependencyFloorPackage Remove="@(_RsgSdkDependencyFloorPackage)" Condition="!Exists('%(Identity)')" />
+            <_RsgSdkDependencyFloorId Include="@(RocketSurgeryDependencyFloorPackage)" />
+            <_RsgSdkDependencyFloorId Include="@(PackageReference->WithMetadataValue('PackDependencyFloor', 'true'))" />
+            <_RsgSdkDependencyFloorId Remove="@(PackageReference->WithMetadataValue('PackDependencyFloor', 'false'))" />
+        </ItemGroup>
+        <ApplyDependencyFloor
+            Condition="'@(_RsgSdkDependencyFloorPackage)' != '' and '@(_RsgSdkDependencyFloorId)' != '' and Exists('$(_RsgSdkDependencyFloorAssetsFile)')"
+            Packages="@(_RsgSdkDependencyFloorPackage)"
+            AssetsFile="$(_RsgSdkDependencyFloorAssetsFile)"
+            FloorPackages="@(_RsgSdkDependencyFloorId)"
+        />
+    </Target>
+</Project>

@@ -80,6 +80,8 @@
     </ItemGroup>
   </Target>
 
+  <!-- The SDK's own MSBuild tasks, for the files below. -->
+  <Import Project="$(MSBuildThisFileDirectory)Tasks.targets"/>
   <Import Project="$(MSBuildThisFileDirectory)Analyzers.targets"/>
   <Import Project="$(MSBuildThisFileDirectory)ContinuousIntegration.targets"/>
   <Import Project="$(MSBuildThisFileDirectory)GitVersion.targets"/>
@@ -89,4 +91,5 @@
   <Import Project="$(MSBuildThisFileDirectory)ImplicitPackageReferences.targets" />
   <!-- After ImplicitPackageReferences.targets: needs the injected analyzer packages as PackageReference items. -->
   <Import Project="$(MSBuildThisFileDirectory)ApiTracking.targets" />
+  <Import Project="$(MSBuildThisFileDirectory)DependencyFloor.targets" />
 </Project>
