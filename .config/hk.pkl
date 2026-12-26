@@ -1,7 +1,7 @@
-amends "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Config.pkl"
 
-import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/Builtins.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.18.0/hk@2.18.0#/builtins/test/helpers.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.19.0/hk@2.19.0#/builtins/test/helpers.pkl"
 
 // The api-tracking step other repositories import from this repository (see the file for how).
 import "../hk/ApiTracking.pkl"
