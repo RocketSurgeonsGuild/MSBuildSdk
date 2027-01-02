@@ -76,7 +76,7 @@ File-based apps are detected automatically and get a relaxed analyzer profile.
 - Shared editorconfig profiles (common, coding style, JetBrains, Roslynator, tests, samples, file-based apps, per-SDK-variant) applied as global analyzer configs; your own `.editorconfig` always wins
 - `NuGetAudit=true` (mode `all`, level `moderate`)
 - Source link / deterministic CI builds auto-detected via `ContinuousIntegrationBuild` (GitHub Actions, Azure DevOps, GitLab CI env vars); build-provenance `AssemblyMetadata` (commit SHA, run/job/pipeline IDs, etc.) is embedded automatically on those providers
-- `TreatWarningsAsErrors=true` in CI and Release builds only; `WarningsAsErrors` always includes `RS0017` (broken public API tracking)
+- `TreatWarningsAsErrors=true` in CI and Release builds only, and the public API rules (`RS0016`, `RS0017`) are errors only there; see [Warnings as errors](#warnings-as-errors)
 - A `BannedSymbols.txt` (and, if not disabled, `BannedSymbols.NewtonsoftJson.txt`) is wired up automatically
 - SBOM generation on pack, but only for packable projects in CI (`Microsoft.Sbom.Targets`, opt out with `GenerateSBOM=false`)
 - Package validation: set `PackageValidationBaselineVersion` to your last released version to turn on `EnablePackageValidation`
@@ -213,7 +213,7 @@ Install the tool, and GitVersion when the solution has analyzer projects, with m
 | `NuGetAudit`                                          | `true`                |                                                                                                                                        |
 | `NuGetAuditMode`                                      | `all`                 |                                                                                                                                        |
 | `NuGetAuditLevel`                                     | `moderate`            |                                                                                                                                        |
-| `RocketSurgeryDefaultWarningsAsErrors`                | `true`                | appends `RS0017` to `WarningsAsErrors`                                                                                                 |
+| `RocketSurgeryDefaultWarningsAsErrors`                | `true`                | appends `RS0017` to `WarningsAsErrors`, in CI and Release builds (see [Warnings as errors](#warnings-as-errors))                        |
 | `RocketSurgeryWarningsAsErrors`                       | `true`                | gates whether `TreatWarningsAsErrors` gets defaulted at all                                                                            |
 | `TreatWarningsAsErrors`                               | `true`                | only when `RocketSurgeryWarningsAsErrors=true` **and** (`ContinuousIntegrationBuild=true` **or** `Configuration=Release`)              |
 | `RocketSurgerySourceLink`                             | `true`                | gates the Source Link section below                                                                                                    |
@@ -242,6 +242,22 @@ documentation, and public-API tracking (`RS0016`/`RS0017`); see `src/common/Comm
 
 Assemblies get a `RocketSurgery.Sdk.Name` metadata attribute whenever `RocketSurgerySdkName` is set
 (one fixed value per SDK package, e.g. `Rocket.Surgery.Sdk.Web`) and `GenerateAssemblyInfo=true`.
+
+### Warnings as errors
+
+Changing a public API makes its entry in `PublicAPI.*.txt` wrong until the files are updated, so the public API rules don't
+stop you while you develop:
+
+| Build                         | `RS0016`, `RS0017`, `RS0051`, `RS0052`                            | Other warnings                                            |
+| ----------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| CI or `Configuration=Release` | errors, as `WarningsAsErrors`/`TreatWarningsAsErrors` say         | errors, as `WarningsAsErrors`/`TreatWarningsAsErrors` say |
+| Any other local build         | warnings, whatever `WarningsAsErrors`/`TreatWarningsAsErrors` say | as `WarningsAsErrors`/`TreatWarningsAsErrors` say         |
+| Design-time build (an editor) | warnings                                                          | warnings                                                  |
+
+| Property                                  | Default                                     | Purpose                                                                              |
+| ----------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `RocketSurgeryPublicApiErrors`            | `true` in CI and Release, `false` elsewhere | set to `true` to let the public API rules be errors in every build, `false` for none |
+| `RocketSurgeryDesignTimeWarningsAsErrors` | _(unset/off)_                               | set to `true` to keep warnings as errors in design-time builds                       |
 
 ### Runtime async
 

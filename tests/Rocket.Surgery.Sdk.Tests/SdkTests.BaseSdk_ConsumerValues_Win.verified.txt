@@ -9,6 +9,7 @@
       _RocketSurgeryCommonTargetsImported: true,
       _RocketSurgeryDefaultedGenerateDocumentationFile: true,
       _RocketSurgeryMustImportMicrosoftNETSdk: true,
+      _RsgSdkDropPublicApiErrors: true,
       AnalysisLevel: latest,
       AnalysisMode: AllEnabledByDefault,
       BeforeMicrosoftNETSdkTargets: ;{TempPath}sdk-tests/{id}/.nuget/packages/rocket.surgery.sdk/{sdk-version}/Sdk/../common/Common.targets,
@@ -54,6 +55,7 @@
       RocketSurgeryJetBrainsAnnotations: true,
       RocketSurgeryJetBrainsExternalAnnotations: true,
       RocketSurgeryPublicApiAnalyzers: true,
+      RocketSurgeryPublicApiErrors: false,
       RocketSurgeryPublicApiFiles: true,
       RocketSurgeryRoslynatorAnalyzers: true,
       RocketSurgerySdkName: Rocket.Surgery.Sdk,
@@ -91,7 +93,7 @@
       TargetFramework: {TargetFramework},
       TreatWarningsAsErrors: false,
       Version: 1.0.0,
-      WarningsAsErrors: ;RS0017;NU1605;SYSLIB0011
+      WarningsAsErrors: NU1605;SYSLIB0011
     },
     AdditionalFiles: [],
     PackageReference: {

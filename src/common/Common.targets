@@ -64,13 +64,48 @@
   </PropertyGroup>
 
   <!--
+        Changing an API is part of developing it, so the public API rules are errors only where the code is about to ship: in CI and
+        Release builds. Every other build reports them as warnings, whether the entry came from Common.props, the repository's own
+        WarningsAsErrors or TreatWarningsAsErrors. RocketSurgeryPublicApiErrors=true makes them errors in every build again.
+    -->
+  <PropertyGroup>
+    <RocketSurgeryPublicApiErrors Condition="'$(RocketSurgeryPublicApiErrors)' == '' and ('$(ContinuousIntegrationBuild)' == 'true' or '$(Configuration)' == 'Release')">true</RocketSurgeryPublicApiErrors>
+    <RocketSurgeryPublicApiErrors Condition="'$(RocketSurgeryPublicApiErrors)' == ''">false</RocketSurgeryPublicApiErrors>
+    <_RsgSdkDropPublicApiErrors Condition="'$(RocketSurgeryPublicApiErrors)' != 'true'">true</_RsgSdkDropPublicApiErrors>
+  </PropertyGroup>
+
+  <!--
         Test and sample projects and file-based apps keep no API tracking files, and their editorconfigs silence the public API
         analyzer. A repository-wide WarningsAsErrors entry for RS0016/RS0017 would still turn those diagnostics into errors, so
         drop it here unless the project opts into the files (RocketSurgeryPublicApiFiles=true).
     -->
   <PropertyGroup Condition="('$(IsTestProject)' == 'true' or '$(IsSampleProject)' == 'true' or '$(RocketSurgerySingleFileApp)' == 'true') and '$(RocketSurgeryPublicApiFiles)' != 'true'">
+    <_RsgSdkDropPublicApiErrors>true</_RsgSdkDropPublicApiErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_RsgSdkDropPublicApiErrors)' == 'true'">
     <WarningsAsErrors>$(WarningsAsErrors.Replace('RS0016', '').Replace('RS0017', '').Replace(';;', ';').Trim(';'))</WarningsAsErrors>
   </PropertyGroup>
+
+  <!--
+        For a repository that sets TreatWarningsAsErrors in every build. RS0051 and RS0052 are the same two rules for internal APIs.
+        Only then, because the compiler lets WarningsNotAsErrors win over a severity of error in the project's .editorconfig too.
+    -->
+  <PropertyGroup Condition="'$(RocketSurgeryPublicApiErrors)' != 'true' and '$(TreatWarningsAsErrors)' == 'true'">
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);RS0016;RS0017;RS0051;RS0052</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <!--
+        No warning is an error in an editor: a design-time build only tells it what to show. This is a target because restore reads the
+        evaluated properties too, and an editor's restore has to see the same ones as the command line's.
+        Opt out with RocketSurgeryDesignTimeWarningsAsErrors=true.
+    -->
+  <Target Name="RocketSurgeryRelaxDesignTimeBuild" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' == 'true' and '$(RocketSurgeryDesignTimeWarningsAsErrors)' != 'true'">
+    <PropertyGroup>
+      <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+      <WarningsAsErrors />
+    </PropertyGroup>
+  </Target>
 
   <!-- Embed the applied analyzer configs and banned-symbol lists into binary logs for diagnosability. -->
   <Target Name="RocketSurgeryEmbedConfigurationInBinLog" AfterTargets="CoreCompile">

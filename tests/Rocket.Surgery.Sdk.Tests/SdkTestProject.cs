@@ -93,13 +93,13 @@ public sealed class SdkTestProject : IDisposable
 
     /// <summary>
     /// Evaluates a project with <c>dotnet msbuild -getProperty/-getItem</c> (no build) and returns the
-    /// JSON MSBuild reports.
+    /// JSON MSBuild reports. Pass <paramref name="buildArguments"/> to set global properties, or to run a target first (<c>-t:</c>).
     /// </summary>
-    public async Task<JsonDocument> Evaluate(string projectPath, IEnumerable<string> properties, IEnumerable<string>? items = null)
+    public async Task<JsonDocument> Evaluate(string projectPath, IEnumerable<string> properties, IEnumerable<string>? items = null, string buildArguments = "")
     {
         // MSBuild only prints JSON when more than one value is requested; a lone -getProperty prints the raw value.
         var arguments = string.Join(' ', properties.Append("MSBuildProjectName").Select(z => $"-getProperty:{z}").Concat(( items ?? [] ).Select(z => $"-getItem:{z}")));
-        var psi = CreateHermeticStartInfo($"msbuild \"{Path.Combine(Directory, projectPath)}\" {arguments}");
+        var psi = CreateHermeticStartInfo($"msbuild \"{Path.Combine(Directory, projectPath)}\" {buildArguments} {arguments}");
         var (exitCode, stdout, stderr) = await ProcessRunner.RunAndCaptureAsync(psi);
         return exitCode != 0
             ? throw new TUnitException($"dotnet msbuild failed for {projectPath}:\n{stdout}\n{stderr}")

@@ -21,7 +21,6 @@
     <AnalysisLevel>latest</AnalysisLevel>
     <!--        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>-->
     <!--        <WarningsNotAsErrors></WarningsNotAsErrors>-->
-    <WarningsAsErrors>RS0017</WarningsAsErrors>
 
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
@@ -71,6 +70,10 @@
   <Import Project="$(MSBuildThisFileDirectory)src/common/ContinuousIntegration.props" />
   <Import Project="$(MSBuildThisFileDirectory)src/common/GitVersion.props" />
   <Import Project="$(MSBuildThisFileDirectory)src/common/SourceLink.props" />
+  <!-- As in src/common/Common.targets: an API change fails CI and Release builds and is a warning while developing. -->
+  <PropertyGroup Condition="'$(ContinuousIntegrationBuild)' == 'true' or '$(Configuration)' == 'Release'">
+    <WarningsAsErrors>$(WarningsAsErrors);RS0017</WarningsAsErrors>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectCapability Include="DynamicDependentFile" />
     <ProjectCapability Include="DynamicFileNesting" />
