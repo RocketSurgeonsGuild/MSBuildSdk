@@ -359,12 +359,69 @@ public class FeatureTests
         if (trueProperty != "") csproj.Property(trueProperty, "true");
         project.AddProject("lib/lib.csproj", csproj);
 
-        using var evaluation = await project.Evaluate("lib/lib.csproj", ["WarningsAsErrors"], []);
+        // In a CI build, where the public API rules are errors for the projects that keep the files.
+        using var evaluation = await project.Evaluate("lib/lib.csproj", ["WarningsAsErrors"], [], "-p:ContinuousIntegrationBuild=true");
 
         // The .NET SDK appends its own entries (SYSLIB0011); the project's other entries stay.
         var warningsAsErrors = evaluation.RootElement.GetProperty("Properties").GetProperty("WarningsAsErrors").GetString()!.Split(';', StringSplitOptions.RemoveEmptyEntries);
         await Assert.That(warningsAsErrors).Contains("CS0168");
         await Assert.That(warningsAsErrors.Where(z => z.StartsWith("RS", StringComparison.Ordinal))).IsEquivalentTo(expected.Split(';', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Test]
+    [Arguments("", "", false)]
+    // The repository's own entries, as in a Directory.Build.props.
+    [Arguments("WarningsAsErrors", "RS0016;RS0017", false)]
+    [Arguments("TreatWarningsAsErrors", "true", false)]
+    [Arguments("RocketSurgeryPublicApiErrors", "true", true)]
+    public async Task ChangedApi_IsAWarningWhileDeveloping_AndAnErrorInCIAndRelease(string property, string value, bool errorWhileDeveloping)
+    {
+        using var project = new SdkTestProject();
+        var csproj = ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0");
+        if (property != "") csproj.Property(property, value);
+        project.AddProject("lib/lib.csproj", csproj)
+               // Class1.Before() was renamed or removed: RS0017 for the entry without a symbol.
+               .AddFile("lib/PublicAPI.Shipped.txt", "#nullable enable\nScratch.Class1\nstatic Scratch.Class1.Before() -> void\n")
+               .AddFile("lib/Class1.cs", """
+                   namespace Scratch;
+
+                   /// <summary>A class.</summary>
+                   public static class Class1;
+                   """);
+
+        if (errorWhileDeveloping)
+        {
+            await Assert.That(async () => await project.DotnetBuild("lib")).Throws<TUnitException>().WithMessageContaining("error RS0017");
+        }
+        else
+        {
+            await Assert.That(await project.DotnetBuild("lib")).Contains("warning RS0017");
+        }
+
+        // --no-incremental: the compiler doesn't run again only because a warning became an error, and CI starts from a clean checkout.
+        await Assert.That(async () => await project.DotnetBuild("lib", "--no-incremental -p:ContinuousIntegrationBuild=true")).Throws<TUnitException>().WithMessageContaining("error RS0017");
+        await Assert.That(async () => await project.DotnetBuild("lib", "-c Release")).Throws<TUnitException>().WithMessageContaining("error RS0017");
+    }
+
+    [Test]
+    [Arguments("", false)]
+    [Arguments("RocketSurgeryDesignTimeWarningsAsErrors", true)]
+    public async Task DesignTimeBuild_PassesNoWarningsAsErrorsToTheCompiler(string trueProperty, bool expected)
+    {
+        using var project = new SdkTestProject();
+        var csproj = ProjectCreator.Templates.SdkCsproj(sdk: "Rocket.Surgery.Sdk", targetFramework: "net10.0")
+                                   .Property("TreatWarningsAsErrors", "true")
+                                   .Property("WarningsAsErrors", "$(WarningsAsErrors);CS0168");
+        if (trueProperty != "") csproj.Property(trueProperty, "true");
+        project.AddProject("lib/lib.csproj", csproj);
+
+        // What an editor runs: the compiler's arguments without the compiler.
+        using var build = await project.Evaluate("lib/lib.csproj", [], ["CscCommandLineArgs"],
+            "-restore -t:Compile -p:DesignTimeBuild=true -p:SkipCompilerExecution=true -p:ProvideCommandLineArgs=true");
+
+        var arguments = ItemIdentities(build, "CscCommandLineArgs");
+        await Assert.That(arguments).IsNotEmpty();
+        await Assert.That(arguments.Any(z => z.StartsWith("/warnaserror+", StringComparison.Ordinal))).IsEqualTo(expected);
     }
 
     [Test]

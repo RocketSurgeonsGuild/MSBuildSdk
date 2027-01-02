@@ -58,7 +58,7 @@
         <AnalysisMode Condition="'$(AnalysisMode)' == ''">AllEnabledByDefault</AnalysisMode>
         <AnalysisLevel Condition="'$(AnalysisLevel)' == ''">latest</AnalysisLevel>
         <EnableNETAnalyzers Condition="'$(EnableNETAnalyzers)' == ''">true</EnableNETAnalyzers>
-        <!-- Public API surface tracking mistakes should always fail the build. -->
+        <!-- Public API surface tracking mistakes fail CI and Release builds; Common.targets drops the entry from the others. -->
         <WarningsAsErrors Condition="'$(RocketSurgeryDefaultWarningsAsErrors)' == 'true'">$(WarningsAsErrors);RS0017</WarningsAsErrors>
     </PropertyGroup>
 
